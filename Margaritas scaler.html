@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Margarita Scaler">
+  <meta name="theme-color" content="#0b100d">
+  <title>Margarita Gram Scaler</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101813'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23b7f24d' stroke-width='4'/%3E%3Cpath d='M32 10v44M10 32h44M16.5 16.5l31 31M47.5 16.5l-31 31' stroke='%23b7f24d' stroke-width='2.5' stroke-linecap='round' opacity='0.85'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23101813'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0b100d;
+      --bg-glow: rgba(183, 242, 77, 0.08);
+      --surface: #131a16;
+      --surface-elevated: #1a231e;
+      --surface-pressed: #202c25;
+      --border: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f6f0;
+      --text-secondary: #9ba89f;
+      --text-muted: #6c7970;
+      --lime: #b7f24d;
+      --lime-dim: rgba(183, 242, 77, 0.14);
+      --lime-border: rgba(183, 242, 77, 0.36);
+      --cointreau: #f59e42;
+      --tequila: #e7dec8;
+      --agave: #f2cb57;
+      --water: #6de2f0;
+      --water-dim: rgba(109, 226, 240, 0.12);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(600px 360px at 50% -120px, var(--bg-glow), transparent 70%),
+        radial-gradient(420px 280px at 90% 10%, rgba(242, 203, 87, 0.045), transparent 65%);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      line-height: 1.4;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      padding:
+        max(20px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(32px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 2px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #1b281e, #121a14);
+      border: 1px solid var(--lime-border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .drinks-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--lime-dim);
+      border: 1px solid var(--lime-border);
+      color: var(--lime);
+      font-size: 0.78rem;
+      font-weight: 650;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    /* Card base */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    /* Mode Selector */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: #0d130f;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 9px 6px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--text);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--surface-elevated);
+      color: var(--lime);
+      box-shadow: inset 0 0 0 1px var(--lime-border);
+    }
+
+    .seg-btn:focus-visible,
+    .step-btn:focus-visible,
+    .preset-btn:focus-visible,
+    .round-btn:focus-visible,
+    .toggle-row:focus-visible,
+    .copy-btn:focus-visible,
+    .reset-btn:focus-visible,
+    .scale-input:focus-visible {
+      outline: 2px solid var(--lime);
+      outline-offset: 2px;
+    }
+
+    /* Scale Input Row */
+    .input-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .input-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+    }
+
+    .input-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: 52px 1fr 52px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .step-btn {
+      appearance: none;
+      height: 54px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1.5rem;
+      font-weight: 400;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s ease, transform 0.08s ease;
+    }
+
+    .step-btn:hover {
+      background: var(--surface-pressed);
+    }
+
+    .step-btn:active {
+      transform: scale(0.96);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .scale-input {
+      width: 100%;
+      height: 54px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: #0d130f;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1.75rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      padding: 0 44px 0 16px;
+      letter-spacing: -0.02em;
+      -moz-appearance: textfield;
+    }
+
+    .scale-input::-webkit-outer-spin-button,
+    .scale-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Presets */
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #0e1410;
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      padding: 8px 4px;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .preset-btn.active {
+      background: var(--lime-dim);
+      border-color: var(--lime-border);
+      color: var(--lime);
+    }
+
+    .preset-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .preset-sub {
+      font-size: 0.68rem;
+      opacity: 0.8;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Output Card */
+    .output-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .output-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .section-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .reset-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--lime);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .reset-btn[hidden] {
+      display: none;
+    }
+
+    .round-group {
+      display: inline-flex;
+      background: #0d130f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .round-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 650;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .round-btn[aria-pressed="true"] {
+      background: var(--surface-elevated);
+      color: var(--text);
+    }
+
+    .ingredient-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ing-row {
+      width: 100%;
+      appearance: none;
+      text-align: left;
+      font-family: inherit;
+      color: var(--text);
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+    }
+
+    .ing-row:hover {
+      border-color: var(--border-strong);
+    }
+
+    .ing-row.water-row {
+      background: var(--water-dim);
+      border-color: rgba(109, 226, 240, 0.28);
+    }
+
+    .ing-row.checked {
+      opacity: 0.48;
+      background: #101612;
+    }
+
+    .ing-row.checked .ing-name {
+      text-decoration: line-through;
+    }
+
+    .ing-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #0b100d;
+      flex-shrink: 0;
+    }
+
+    .ing-row.checked .ing-badge {
+      background: var(--lime) !important;
+      color: #0b100d;
+    }
+
+    .ing-meta {
+      min-width: 0;
+    }
+
+    .ing-name {
+      font-size: 1rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .ing-detail {
+      margin-top: 2px;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ing-value-wrap {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .ing-amount {
+      font-size: 1.65rem;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .ing-unit {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-left: 2px;
+    }
+
+    .ing-sub-value {
+      margin-top: 2px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--lime);
+    }
+
+    .ing-row.water-row .ing-sub-value {
+      color: var(--water);
+    }
+
+    /* Total Bar */
+    .total-bar {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(183, 242, 77, 0.14), rgba(183, 242, 77, 0.05));
+      border: 1px solid var(--lime-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .total-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .total-sub {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .total-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--lime);
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .total-value span {
+      font-size: 0.95rem;
+      font-weight: 650;
+      margin-left: 2px;
+      opacity: 0.9;
+    }
+
+    /* Controls Card */
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toggle-block {
+      padding: 2px 0;
+    }
+
+    .toggle-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 10px 0;
+    }
+
+    .toggle-row {
+      width: 100%;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      text-align: left;
+      padding: 4px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+    }
+
+    .toggle-text {
+      min-width: 0;
+    }
+
+    .toggle-title {
+      font-size: 0.95rem;
+      font-weight: 650;
+      line-height: 1.25;
+    }
+
+    .toggle-desc {
+      margin-top: 2px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    .switch {
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      background: #27322b;
+      border: 1px solid var(--border-strong);
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #dce3dc;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .toggle-row[aria-checked="true"] .switch {
+      background: var(--lime);
+      border-color: var(--lime);
+    }
+
+    .toggle-row[aria-checked="true"] .switch.water-switch {
+      background: var(--water);
+      border-color: var(--water);
+    }
+
+    .toggle-row[aria-checked="true"] .switch::after {
+      transform: translateX(20px);
+      background: #0b100d;
+    }
+
+    .dilution-panel {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: #0d130f;
+      border: 1px solid rgba(109, 226, 240, 0.22);
+    }
+
+    .dilution-panel[hidden] {
+      display: none;
+    }
+
+    .slider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .slider-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .slider-badge {
+      font-size: 0.85rem;
+      font-weight: 750;
+      color: var(--water);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .range-input {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #233134;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .range-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--water);
+      border: 3px solid #0b100d;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    .range-input::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--water);
+      border: 3px solid #0b100d;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      gap: 6px;
+    }
+
+    .tick-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 650;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tick-btn.active {
+      background: var(--water-dim);
+      color: var(--water);
+    }
+
+    /* Copy Button */
+    .copy-btn {
+      width: 100%;
+      appearance: none;
+      border: 0;
+      border-radius: var(--radius-md);
+      background: var(--lime);
+      color: #0b100d;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 750;
+      padding: 15px 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s ease, filter 0.14s ease, background 0.18s ease;
+    }
+
+    .copy-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .copy-btn:active {
+      transform: scale(0.985);
+    }
+
+    .copy-btn.copied {
+      background: #d8ff8b;
+    }
+
+    /* Footer */
+    .ratio-note {
+      text-align: center;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      padding: 2px 6px 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ratio-note strong {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .ratio-note .sep {
+      margin: 0 5px;
+      opacity: 0.5;
+    }
+
+    @media (max-width: 390px) {
+      .presets {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .seg-btn {
+        font-size: 0.74rem;
+        padding: 9px 4px;
+      }
+      .ing-amount {
+        font-size: 1.45rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="#b7f24d" stroke-width="1.8"/>
+            <path d="M12 3v18M3 12h18M5.64 5.64l12.72 12.72M18.36 5.64L5.64 18.36" stroke="#b7f24d" stroke-width="1.2" opacity="0.8"/>
+            <circle cx="12" cy="12" r="2.1" fill="#131a16"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Margarita Gram Scaler</h1>
+          <p class="brand-sub">80 : 70 : 50 : 35 g base · by weight</p>
+        </div>
+      </div>
+      <div class="drinks-pill" id="drinksPill">2 drinks</div>
+    </header>
+
+    <section class="card" aria-label="Scale controls">
+      <div class="segmented" role="group" aria-label="Scale by mode">
+        <button type="button" class="seg-btn" data-mode="tequila" aria-pressed="true">Tequila (g)</button>
+        <button type="button" class="seg-btn" data-mode="base" aria-pressed="false">Total Base (g)</button>
+        <button type="button" class="seg-btn" data-mode="drinks" aria-pressed="false">Drinks</button>
+      </div>
+
+      <div class="input-header">
+        <label class="input-label" for="scaleInput" id="inputLabel">Tequila weight</label>
+        <span class="input-hint" id="inputHint">1× base = 80 g tequila</span>
+      </div>
+
+      <div class="stepper">
+        <button type="button" class="step-btn" id="stepDown" aria-label="Decrease value">−</button>
+        <div class="input-wrap">
+          <input id="scaleInput" class="scale-input" type="number" inputmode="decimal" min="0" step="10" value="80" aria-describedby="inputHint">
+          <span class="input-unit" id="inputUnit">g</span>
+        </div>
+        <button type="button" class="step-btn" id="stepUp" aria-label="Increase value">+</button>
+      </div>
+
+      <div class="presets" role="group" aria-label="Quick batch presets">
+        <button type="button" class="preset-btn active" data-multiplier="1">
+          <span class="preset-title">1×</span>
+          <span class="preset-sub">235 g</span>
+        </button>
+        <button type="button" class="preset-btn" data-multiplier="2">
+          <span class="preset-title">2×</span>
+          <span class="preset-sub">470 g</span>
+        </button>
+        <button type="button" class="preset-btn" data-multiplier="4">
+          <span class="preset-title">4× Pitcher</span>
+          <span class="preset-sub">940 g</span>
+        </button>
+        <button type="button" class="preset-btn" data-multiplier="8">
+          <span class="preset-title">8× Party</span>
+          <span class="preset-sub">1,880 g</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Scaled weights">
+      <div class="output-head">
+        <div class="output-title-group">
+          <span class="section-label" id="outputModeLabel">Scale Recipe</span>
+          <button type="button" class="reset-btn" id="resetChecksBtn" hidden>Reset checks</button>
+        </div>
+        <div class="round-group" role="group" aria-label="Rounding precision">
+          <button type="button" class="round-btn" data-round="1" aria-pressed="true">1 g</button>
+          <button type="button" class="round-btn" data-round="0.5" aria-pressed="false">0.5 g</button>
+        </div>
+      </div>
+
+      <div class="ingredient-list" id="ingredientList"></div>
+
+      <div class="total-bar">
+        <div>
+          <div class="total-label">Final Total Weight</div>
+          <div class="total-sub" id="totalSub">Base 235 g · ~2 drinks</div>
+        </div>
+        <div class="total-value" id="totalValue">235<span>g</span></div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Mixing options">
+      <div class="controls-stack">
+        <div class="toggle-block">
+          <button type="button" class="toggle-row" id="dilutionToggle" role="switch" aria-checked="false">
+            <div class="toggle-text">
+              <div class="toggle-title">Pre-Chilled Dilution</div>
+              <div class="toggle-desc">Add cold water for fridge/freezer batch pouring over ice</div>
+            </div>
+            <span class="switch water-switch" aria-hidden="true"></span>
+          </button>
+
+          <div class="dilution-panel" id="dilutionPanel" hidden>
+            <div class="slider-head">
+              <span class="slider-label">Cold water (% of base weight)</span>
+              <span class="slider-badge" id="dilutionBadge">20% · +47 g</span>
+            </div>
+            <input type="range" id="dilutionSlider" class="range-input" min="15" max="25" step="1" value="20" aria-label="Dilution percentage">
+            <div class="slider-ticks">
+              <button type="button" class="tick-btn" data-pct="15">15% light</button>
+              <button type="button" class="tick-btn active" data-pct="20">20% classic</button>
+              <button type="button" class="tick-btn" data-pct="25">25% softer</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toggle-divider"></div>
+
+        <div class="toggle-block">
+          <button type="button" class="toggle-row" id="cumulativeToggle" role="switch" aria-checked="false">
+            <div class="toggle-text">
+              <div class="toggle-title">Cumulative Scale Mode</div>
+              <div class="toggle-desc">Show running total weight so you never have to hit tare</div>
+            </div>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <button type="button" class="copy-btn" id="copyBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+      </svg>
+      <span id="copyLabel">Copy Recipe</span>
+    </button>
+
+    <footer class="ratio-note">
+      <strong>Ratio</strong> 80 : 70 : 50 : 35 g <span class="sep">·</span> 16 : 14 : 10 : 7 parts<br>
+      34.04% Tequila <span class="sep">/</span> 29.79% Cointreau <span class="sep">/</span> 21.28% Lime <span class="sep">/</span> 14.89% Agave<br>
+      Normalized: 1.000 : 0.875 : 0.625 : 0.4375 <span class="sep">·</span> 1 drink = 117.5 g base
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const BASE_TOTAL = 235;
+      const DRINK_BASE = 117.5;
+      const STORAGE_KEY = 'margarita-gram-scaler-v1';
+
+      const INGREDIENTS = [
+        { id: 'tequila', name: 'Tequila', base: 80, pct: '34.04%', parts: '16 parts', color: '#e7dec8' },
+        { id: 'cointreau', name: 'Cointreau', base: 70, pct: '29.79%', parts: '14 parts', color: '#f59e42' },
+        { id: 'lime', name: 'Lime Juice', base: 50, pct: '21.28%', parts: '10 parts', color: '#b7f24d' },
+        { id: 'agave', name: 'Agave Syrup', base: 35, pct: '14.89%', parts: '7 parts', color: '#f2cb57' }
+      ];
+
+      const MODE_META = {
+        tequila: { label: 'Tequila weight', unit: 'g', step: 10, hint: '1× base = 80 g tequila', factor: 80 },
+        base: { label: 'Total base weight', unit: 'g', step: 50, hint: '1× base = 235 g total', factor: BASE_TOTAL },
+        drinks: { label: 'Number of drinks', unit: 'drinks', step: 1, hint: '1 drink = 117.5 g base', factor: DRINK_BASE }
+      };
+
+      const state = {
+        mode: 'tequila',
+        multiplier: 1, // 1 = 80/70/50/35 = 235 g
+        roundStep: 1,
+        dilutionOn: false,
+        dilutionPct: 20,
+        cumulative: false,
+        checked: {}
+      };
+
+      // Load saved preferences safely
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved && typeof saved === 'object') {
+          if (saved.roundStep === 0.5 || saved.roundStep === 1) state.roundStep = saved.roundStep;
+          if (typeof saved.dilutionOn === 'boolean') state.dilutionOn = saved.dilutionOn;
+          if (typeof saved.dilutionPct === 'number' && saved.dilutionPct >= 15 && saved.dilutionPct <= 25) {
+            state.dilutionPct = Math.round(saved.dilutionPct);
+          }
+          if (typeof saved.cumulative === 'boolean') state.cumulative = saved.cumulative;
+        }
+      } catch (_) {
+        // Ignore storage errors in restricted contexts
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            roundStep: state.roundStep,
+            dilutionOn: state.dilutionOn,
+            dilutionPct: state.dilutionPct,
+            cumulative: state.cumulative
+          }));
+        } catch (_) {
+          // Ignore storage errors
+        }
+      }
+
+      // DOM elements
+      const modeBtns = Array.from(document.querySelectorAll('.seg-btn'));
+      const presetBtns = Array.from(document.querySelectorAll('.preset-btn'));
+      const roundBtns = Array.from(document.querySelectorAll('.round-btn'));
+      const tickBtns = Array.from(document.querySelectorAll('.tick-btn'));
+      const scaleInput = document.getElementById('scaleInput');
+      const inputLabel = document.getElementById('inputLabel');
+      const inputHint = document.getElementById('inputHint');
+      const inputUnit = document.getElementById('inputUnit');
+      const stepDown = document.getElementById('stepDown');
+      const stepUp = document.getElementById('stepUp');
+      const drinksPill = document.getElementById('drinksPill');
+      const outputModeLabel = document.getElementById('outputModeLabel');
+      const resetChecksBtn = document.getElementById('resetChecksBtn');
+      const ingredientList = document.getElementById('ingredientList');
+      const totalValue = document.getElementById('totalValue');
+      const totalSub = document.getElementById('totalSub');
+      const dilutionToggle = document.getElementById('dilutionToggle');
+      const dilutionPanel = document.getElementById('dilutionPanel');
+      const dilutionSlider = document.getElementById('dilutionSlider');
+      const dilutionBadge = document.getElementById('dilutionBadge');
+      const cumulativeToggle = document.getElementById('cumulativeToggle');
+      const copyBtn = document.getElementById('copyBtn');
+      const copyLabel = document.getElementById('copyLabel');
+
+      let copyTimer = null;
+
+      function roundToStep(value, step) {
+        if (!Number.isFinite(value)) return 0;
+        const factor = 1 / step;
+        return Math.round((value + Number.EPSILON) * factor) / factor;
+      }
+
+      function fmtNum(value) {
+        if (!Number.isFinite(value)) return '0';
+        const isHalf = state.roundStep === 0.5 && Math.abs(value % 1) > 0.01;
+        return value.toLocaleString('en-US', {
+          minimumFractionDigits: isHalf ? 1 : 0,
+          maximumFractionDigits: state.roundStep === 0.5 ? 1 : 0
+        });
+      }
+
+      function fmtInput(value) {
+        if (!Number.isFinite(value)) return '0';
+        const rounded = Math.round(value * 100) / 100;
+        return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+      }
+
+      function getModeValue(multiplier, mode) {
+        if (mode === 'tequila') return multiplier * 80;
+        if (mode === 'base') return multiplier * BASE_TOTAL;
+        return multiplier * 2;
+      }
+
+      function setMultiplierFromModeValue(rawVal) {
+        const num = parseFloat(rawVal);
+        if (!Number.isFinite(num) || num < 0) {
+          state.multiplier = 0;
+          return;
+        }
+        const safe = Math.min(num, state.mode === 'drinks' ? 200 : 25000);
+        if (state.mode === 'tequila') state.multiplier = safe / 80;
+        else if (state.mode === 'base') state.multiplier = safe / BASE_TOTAL;
+        else state.multiplier = safe / 2;
+      }
+
+      function computeRows() {
+        const baseWeight = state.multiplier * BASE_TOTAL;
+        const rows = INGREDIENTS.map(function (ing) {
+          const exact = ing.base * state.multiplier;
+          return {
+            id: ing.id,
+            name: ing.name,
+            detail: ing.pct + ' · ' + ing.parts,
+            color: ing.color,
+            exact: exact,
+            rounded: roundToStep(exact, state.roundStep),
+            isWater: false
+          };
+        });
+
+        let waterExact = 0;
+        if (state.dilutionOn) {
+          waterExact = baseWeight * (state.dilutionPct / 100);
+          rows.push({
+            id: 'water',
+            name: 'Cold Water',
+            detail: state.dilutionPct + '% dilution · pre-chilled',
+            color: '#6de2f0',
+            exact: waterExact,
+            rounded: roundToStep(waterExact, state.roundStep),
+            isWater: true
+          });
+        }
+
+        let runningRounded = 0;
+        let runningExact = 0;
+        rows.forEach(function (row) {
+          runningExact += row.exact;
+          runningRounded = roundToStep(runningExact, state.roundStep);
+          row.cumulativeExact = runningExact;
+          row.cumulativeRounded = runningRounded;
+        });
+
+        const totalExact = baseWeight + waterExact;
+        const totalRounded = roundToStep(totalExact, state.roundStep);
+        const drinks = baseWeight / DRINK_BASE;
+
+        return { rows: rows, baseWeight: baseWeight, waterExact: waterExact, totalExact: totalExact, totalRounded: totalRounded, drinks: drinks };
+      }
+
+      function syncInputDisplay() {
+        const meta = MODE_META[state.mode];
+        inputLabel.textContent = meta.label;
+        inputHint.textContent = meta.hint;
+        inputUnit.textContent = meta.unit;
+        scaleInput.step = String(meta.step);
+        scaleInput.style.paddingRight = state.mode === 'drinks' ? '66px' : '40px';
+        scaleInput.value = fmtInput(getModeValue(state.multiplier, state.mode));
+      }
+
+      function render() {
+        const data = computeRows();
+
+        // Drinks pill
+        const drinksText = Math.abs(data.drinks % 1) < 0.05
+          ? String(Math.round(data.drinks))
+          : data.drinks.toFixed(1).replace(/\.0$/, '');
+        drinksPill.textContent = drinksText + (Math.round(data.drinks * 10) / 10 === 1 ? ' drink' : ' drinks');
+
+        // Mode buttons
+        modeBtns.forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.dataset.mode === state.mode ? 'true' : 'false');
+        });
+
+        // Preset active state
+        presetBtns.forEach(function (btn) {
+          const mult = parseFloat(btn.dataset.multiplier);
+          const isMatch = Math.abs(data.baseWeight - mult * BASE_TOTAL) < 0.1;
+          btn.classList.toggle('active', isMatch);
+        });
+
+        // Round buttons
+        roundBtns.forEach(function (btn) {
+          btn.setAttribute('aria-pressed', parseFloat(btn.dataset.round) === state.roundStep ? 'true' : 'false');
+        });
+
+        // Toggles
+        dilutionToggle.setAttribute('aria-checked', state.dilutionOn ? 'true' : 'false');
+        dilutionPanel.hidden = !state.dilutionOn;
+        dilutionSlider.value = String(state.dilutionPct);
+        const waterRounded = roundToStep(data.baseWeight * (state.dilutionPct / 100), state.roundStep);
+        dilutionBadge.textContent = state.dilutionPct + '% · +' + fmtNum(waterRounded) + ' g';
+        tickBtns.forEach(function (btn) {
+          btn.classList.toggle('active', parseInt(btn.dataset.pct, 10) === state.dilutionPct);
+        });
+
+        cumulativeToggle.setAttribute('aria-checked', state.cumulative ? 'true' : 'false');
+        outputModeLabel.textContent = state.cumulative ? 'Pour To (Cumulative)' : 'Scale Recipe';
+
+        // Reset checks visibility
+        const anyChecked = data.rows.some(function (r) { return Boolean(state.checked[r.id]); });
+        resetChecksBtn.hidden = !anyChecked;
+
+        // Render rows
+        ingredientList.innerHTML = data.rows.map(function (row, idx) {
+          const isChecked = Boolean(state.checked[row.id]);
+          const classes = ['ing-row'];
+          if (row.isWater) classes.push('water-row');
+          if (isChecked) classes.push('checked');
+
+          const mainAmount = state.cumulative ? row.cumulativeRounded : row.rounded;
+          const subLine = state.cumulative
+            ? '<div class="ing-sub-value">+' + fmtNum(row.rounded) + ' g</div>'
+            : '';
+          const badgeText = isChecked ? '✓' : String(idx + 1);
+
+          return (
+            '<button type="button" class="' + classes.join(' ') + '" data-id="' + row.id + '" aria-pressed="' + (isChecked ? 'true' : 'false') + '">' +
+              '<span class="ing-badge" style="background:' + row.color + ';" aria-hidden="true">' + badgeText + '</span>' +
+              '<div class="ing-meta">' +
+                '<div class="ing-name">' + row.name + '</div>' +
+                '<div class="ing-detail">' + row.detail + '</div>' +
+              '</div>' +
+              '<div class="ing-value-wrap">' +
+                '<div class="ing-amount">' + fmtNum(mainAmount) + '<span class="ing-unit">g</span></div>' +
+                subLine +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        // Total bar
+        const baseDisplay = fmtNum(roundToStep(data.baseWeight, state.roundStep));
+        const waterPart = state.dilutionOn ? ' + ' + fmtNum(waterRounded) + ' g water' : '';
+        totalSub.textContent = 'Base ' + baseDisplay + ' g' + waterPart + ' · ~' + drinksText + (Math.round(data.drinks * 10) / 10 === 1 ? ' drink' : ' drinks');
+        totalValue.innerHTML = fmtNum(data.totalRounded) + '<span>g</span>';
+      }
+
+      function buildPlainTextRecipe() {
+        const data = computeRows();
+        const drinksText = Math.abs(data.drinks % 1) < 0.05
+          ? String(Math.round(data.drinks))
+          : data.drinks.toFixed(1).replace(/\.0$/, '');
+        const lines = ['Margarita (' + drinksText + ' drinks' + (state.dilutionOn ? ', ' + state.dilutionPct + '% pre-chilled dilution' : '') + ')'];
+        data.rows.forEach(function (row) {
+          if (state.cumulative) {
+            lines.push('- ' + row.name + ': ' + fmtNum(row.rounded) + ' g (pour to ' + fmtNum(row.cumulativeRounded) + ' g)');
+          } else {
+            lines.push('- ' + row.name + ': ' + fmtNum(row.rounded) + ' g');
+          }
+        });
+        lines.push('Total: ' + fmtNum(data.totalRounded) + ' g');
+        return lines.join('\n');
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (_) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function showCopyFeedback(success) {
+        if (copyTimer) clearTimeout(copyTimer);
+        copyBtn.classList.toggle('copied', success);
+        copyLabel.textContent = success ? 'Copied to Clipboard ✓' : 'Copy Failed';
+        copyTimer = setTimeout(function () {
+          copyBtn.classList.remove('copied');
+          copyLabel.textContent = 'Copy Recipe';
+        }, 1800);
+      }
+
+      // Event bindings
+      modeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const nextMode = btn.dataset.mode;
+          if (nextMode === state.mode) return;
+          state.mode = nextMode;
+          syncInputDisplay();
+          render();
+        });
+      });
+
+      presetBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.multiplier = parseFloat(btn.dataset.multiplier);
+          state.checked = {};
+          syncInputDisplay();
+          render();
+        });
+      });
+
+      roundBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.roundStep = parseFloat(btn.dataset.round);
+          savePrefs();
+          render();
+        });
+      });
+
+      scaleInput.addEventListener('input', function () {
+        setMultiplierFromModeValue(scaleInput.value);
+        render();
+      });
+
+      scaleInput.addEventListener('blur', function () {
+        if (scaleInput.value === '' || parseFloat(scaleInput.value) < 0) {
+          state.multiplier = 0;
+          syncInputDisplay();
+          render();
+        }
+      });
+
+      function nudge(dir) {
+        const meta = MODE_META[state.mode];
+        const current = getModeValue(state.multiplier, state.mode);
+        const next = Math.max(0, current + dir * meta.step);
+        setMultiplierFromModeValue(next);
+        syncInputDisplay();
+        render();
+      }
+
+      stepDown.addEventListener('click', function () { nudge(-1); });
+      stepUp.addEventListener('click', function () { nudge(1); });
+
+      ingredientList.addEventListener('click', function (e) {
+        const row = e.target.closest('.ing-row');
+        if (!row) return;
+        const id = row.dataset.id;
+        state.checked[id] = !state.checked[id];
+        render();
+      });
+
+      resetChecksBtn.addEventListener('click', function () {
+        state.checked = {};
+        render();
+      });
+
+      dilutionToggle.addEventListener('click', function () {
+        state.dilutionOn = !state.dilutionOn;
+        if (!state.dilutionOn) delete state.checked.water;
+        savePrefs();
+        render();
+      });
+
+      dilutionSlider.addEventListener('input', function () {
+        state.dilutionPct = parseInt(dilutionSlider.value, 10);
+        savePrefs();
+        render();
+      });
+
+      tickBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.dilutionPct = parseInt(btn.dataset.pct, 10);
+          savePrefs();
+          render();
+        });
+      });
+
+      cumulativeToggle.addEventListener('click', function () {
+        state.cumulative = !state.cumulative;
+        savePrefs();
+        render();
+      });
+
+      copyBtn.addEventListener('click', function () {
+        const text = buildPlainTextRecipe();
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () {
+            showCopyFeedback(true);
+          }).catch(function () {
+            showCopyFeedback(fallbackCopy(text));
+          });
+        } else {
+          showCopyFeedback(fallbackCopy(text));
+        }
+      });
+
+      // Initialize
+      syncInputDisplay();
+      render();
+    })();
+  </script>
+</body>
+</html>

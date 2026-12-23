@@ -1,0 +1,2612 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Pocket Controls Calc</title>
+  <meta name="description" content="Offline-ready commercial lighting controls calculator for load splitting, DLM bus verification, and occupancy sensor layout.">
+  <meta name="theme-color" content="#0f172a" id="meta-theme-color">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Controls Calc">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Ccircle cx='90' cy='90' r='58' fill='none' stroke='%2338bdf8' stroke-width='10' stroke-dasharray='18 10'/%3E%3Cpath d='M98 44L62 96h28l-8 40 36-52H90l8-40z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Ccircle cx='90' cy='90' r='58' fill='none' stroke='%2338bdf8' stroke-width='10' stroke-dasharray='18 10'/%3E%3Cpath d='M98 44L62 96h28l-8 40 36-52H90l8-40z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elevated: #111a2e;
+      --bg-card: #162033;
+      --bg-input: #0d1526;
+      --border: #24324d;
+      --border-strong: #33476b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-text: #7dd3fc;
+      --vive: #f59e0b;
+      --vive-soft: rgba(245, 158, 11, 0.14);
+      --dlm: #14b8a6;
+      --dlm-soft: rgba(20, 184, 166, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --nav-height: 68px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --bg-input: #f8fafc;
+      --border: #d8e1ec;
+      --border-strong: #b6c4d8;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.10);
+      --accent-text: #0369a1;
+      --vive: #d97706;
+      --vive-soft: rgba(217, 119, 6, 0.11);
+      --dlm: #0d9488;
+      --dlm-soft: rgba(13, 148, 136, 0.11);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.11);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.10);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0b1120;
+      background: var(--bg, #0b1120);
+      color: #f1f5f9;
+      color: var(--text, #f1f5f9);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    html[data-theme="light"],
+    html[data-theme="light"] body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: calc(12px + env(safe-area-inset-top)) 14px calc(var(--nav-height) + 28px + env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        padding: 20px 24px 48px;
+      }
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--ok-soft);
+      color: var(--ok);
+      font-size: 0.67rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.97);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    .badge-count {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #0b1120;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Desktop Top Tabs */
+    .desktop-tabs {
+      display: none;
+      gap: 8px;
+      padding: 5px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .desktop-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .desktop-tab {
+      min-height: 44px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .desktop-tab.active {
+      background: var(--bg-card);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--border-strong);
+    }
+
+    /* Mobile Bottom Tab Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+      padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+      background-color: #111a2e;
+      background: var(--bg-elevated, #111a2e);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    @media (min-width: 768px) {
+      .bottom-nav {
+        display: none;
+      }
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 12px;
+      min-height: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .nav-item.active {
+      color: var(--accent-text);
+      background: var(--accent-soft);
+    }
+
+    /* Views */
+    .tab-panel {
+      display: none;
+      animation: fadeUp 0.18s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Layout Grid */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .split-grid {
+        grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 18px;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Form Controls */
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .field-label strong {
+      font-family: var(--font-mono);
+      color: var(--text);
+      font-size: 0.82rem;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-card);
+      color: var(--text);
+      border-color: var(--border-strong);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .seg-btn.active.vive {
+      color: var(--vive);
+      background: var(--vive-soft);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .seg-btn.active.dlm {
+      color: var(--dlm);
+      background: var(--dlm-soft);
+      border-color: rgba(20, 184, 166, 0.45);
+    }
+
+    .pill-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .pill-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .pill-btn {
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .pill-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .input-box {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input-box.text-input {
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 0.92rem;
+    }
+
+    .input-box:focus {
+      border-color: var(--accent);
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .step-btn {
+      width: 44px;
+      height: 46px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .step-btn:active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    /* Switch toggle row */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 12px;
+      min-height: 52px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-row-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .toggle-row-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--border-strong);
+      transition: background 0.18s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.18s ease;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    /* KPI Readouts */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-box {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+    }
+
+    .kpi-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.42rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    .kpi-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Gauges */
+    .gauge-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .gauge-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .gauge-meta {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .gauge-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .gauge-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--ok);
+      transition: width 0.25s ease, background 0.2s ease;
+    }
+
+    .gauge-fill.warn { background: var(--warn); }
+    .gauge-fill.danger { background: var(--danger); }
+    .gauge-fill.ok { background: var(--ok); }
+
+    /* Callouts & Banners */
+    .callout {
+      padding: 12px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      font-size: 0.82rem;
+      line-height: 1.42;
+    }
+
+    .callout-title {
+      font-weight: 700;
+      font-size: 0.84rem;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .callout.ok {
+      background: var(--ok-soft);
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+    .callout.ok .callout-title { color: var(--ok); }
+
+    .callout.warn {
+      background: var(--warn-soft);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    .callout.warn .callout-title { color: var(--warn); }
+
+    .callout.danger {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+    .callout.danger .callout-title { color: var(--danger); }
+
+    .callout.accent {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+    .callout.accent .callout-title { color: var(--accent-text); }
+
+    .callout.dlm {
+      background: var(--dlm-soft);
+      border-color: rgba(20, 184, 166, 0.4);
+    }
+    .callout.dlm .callout-title { color: var(--dlm); }
+
+    .stop-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--danger);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .status-chip.ok { background: var(--ok-soft); color: var(--ok); }
+    .status-chip.warn { background: var(--warn-soft); color: var(--warn); }
+    .status-chip.danger { background: var(--danger-soft); color: var(--danger); }
+
+    .sku-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .pack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pack-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+
+    .pack-row-qty {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--accent-text);
+      white-space: nowrap;
+    }
+
+    .pack-split-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .split-chip {
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .btn {
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b1120;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: var(--danger);
+    }
+
+    /* SVG Room Sketch */
+    .svg-stage {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .svg-stage svg {
+      width: 100%;
+      max-height: 330px;
+      height: auto;
+      display: block;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Modal / Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.72);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 768px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 600px;
+      max-height: 86vh;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .log-entry {
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .log-entry-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .log-entry-detail {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .log-del-btn {
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .log-del-btn:hover {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .confirm-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .confirm-box.open {
+      display: flex;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-height) + 18px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(12px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 80;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (min-width: 768px) {
+      .toast {
+        bottom: 24px;
+      }
+    }
+
+    .mono-note {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+
+    .tiny-muted {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="3.2 2"/>
+            <path d="M13.2 5.5L8 12.8h3.7L10.8 18.5 16 11.2h-3.7l.9-5.7z" fill="#f59e0b"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Pocket Controls Calc</div>
+          <div class="brand-sub">
+            <span class="privacy-pill">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Local Only &middot; Never Leaves Device
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="open-log-btn" type="button" aria-label="Open Job Log">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          <span>Log</span>
+          <span class="badge-count" id="log-count-badge">0</span>
+        </button>
+        <button class="icon-btn" id="theme-toggle-btn" type="button" aria-label="Toggle theme">
+          <svg id="theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Desktop Navigation Tabs -->
+    <nav class="desktop-tabs" aria-label="Calculator sections">
+      <button class="desktop-tab active" data-tab="load" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Load &amp; Pack Splitter
+      </button>
+      <button class="desktop-tab" data-tab="bus" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><line x1="8.7" y1="7.5" x2="10.5" y2="15.2"/><line x1="15.3" y1="7.5" x2="13.5" y2="15.2"/></svg>
+        DLM Bus &amp; No-Loop
+      </button>
+      <button class="desktop-tab" data-tab="sensor" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+        Sensor Quick-Estimator
+      </button>
+    </nav>
+
+    <!-- TAB 1: LOAD & PACK SPLITTER -->
+    <section class="tab-panel active" id="tab-load" role="tabpanel">
+      <div class="split-grid">
+        <!-- Inputs -->
+        <div class="card stack">
+          <div class="card-title">
+            <span>Load Inputs</span>
+            <span class="mono-note">Live Calc</span>
+          </div>
+
+          <div>
+            <div class="field-label"><span>Platform</span></div>
+            <div class="segmented" role="group" aria-label="Platform">
+              <button class="seg-btn vive active" data-platform="vive" type="button">Lutron Vive</button>
+              <button class="seg-btn dlm" data-platform="dlm" type="button">Wattstopper DLM</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="field-label"><span>Voltage</span></div>
+            <div class="pill-row" role="group" aria-label="Voltage">
+              <button class="pill-btn active" data-voltage="120" type="button">120V</button>
+              <button class="pill-btn" data-voltage="277" type="button">277V</button>
+              <button class="pill-btn" data-voltage="347" type="button">347V</button>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <label class="field-label" for="wattage-input"><span>Fixture Wattage (W)</span></label>
+              <input class="input-box" id="wattage-input" type="number" min="0" max="5000" step="1" value="40" inputmode="decimal">
+            </div>
+            <div>
+              <label class="field-label" for="qty-input"><span>Quantity (EA)</span></label>
+              <div class="stepper">
+                <button class="step-btn" id="qty-minus" type="button" aria-label="Decrease quantity">&minus;</button>
+                <input class="input-box" id="qty-input" type="number" min="0" max="5000" step="1" value="24" inputmode="numeric" style="text-align:center;">
+                <button class="step-btn" id="qty-plus" type="button" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="field-label"><span>Control Type</span></div>
+            <div class="pill-grid-2" role="group" aria-label="Control type">
+              <button class="pill-btn active" data-ctrl="dimming" type="button">0-10V Dimming</button>
+              <button class="pill-btn" data-ctrl="switching" type="button">ON/OFF Switching</button>
+              <button class="pill-btn" data-ctrl="receptacle" type="button">Receptacle / CH Circuit</button>
+              <button class="pill-btn" data-ctrl="exterior" type="button">Exterior Wall/Site</button>
+            </div>
+          </div>
+
+          <div id="ch-circuit-wrap" style="display:none;">
+            <label class="field-label" for="ch-circuits-input">
+              <span>Unique CH Branch Circuits</span>
+              <span class="mono-note">1 pack / CH circuit</span>
+            </label>
+            <div class="stepper">
+              <button class="step-btn" id="ch-minus" type="button" aria-label="Decrease CH circuits">&minus;</button>
+              <input class="input-box" id="ch-circuits-input" type="number" min="1" max="100" step="1" value="1" inputmode="numeric" style="text-align:center;">
+              <button class="step-btn" id="ch-plus" type="button" aria-label="Increase CH circuits">+</button>
+            </div>
+          </div>
+
+          <label class="toggle-row" for="dl-toggle">
+            <div>
+              <div class="toggle-row-title">Daylight Sensor (DL)</div>
+              <div class="toggle-row-sub" id="dl-toggle-sub">Adds dedicated daylight zone advisory</div>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="dl-toggle">
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <!-- Outputs -->
+        <div class="stack">
+          <div class="card stack">
+            <div class="card-title">
+              <span>Total Load &amp; Current</span>
+              <span id="load-platform-chip" class="status-chip ok">Lutron Vive</span>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-box">
+                <div class="kpi-label">Total Load</div>
+                <div class="kpi-value" id="out-watts">960 W</div>
+                <div class="kpi-sub" id="out-watts-formula">40 W &times; 24 EA</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Current Draw</div>
+                <div class="kpi-value" id="out-amps">8.00 A</div>
+                <div class="kpi-sub" id="out-amps-formula">@ 120V single-phase</div>
+              </div>
+            </div>
+
+            <div class="gauge-block">
+              <div class="gauge-head">
+                <span id="pack-gauge-label">Pack Capacity Utilization</span>
+                <span class="gauge-meta" id="pack-gauge-meta">8.00 A / 8 A</span>
+              </div>
+              <div class="gauge-track">
+                <div class="gauge-fill ok" id="pack-gauge-fill" style="width:100%;"></div>
+              </div>
+            </div>
+
+            <div class="gauge-block">
+              <div class="gauge-head">
+                <span>Title 24 &sect;130.1(e) DR Threshold</span>
+                <span class="gauge-meta" id="dr-gauge-meta">960 / 4,000 W</span>
+              </div>
+              <div class="gauge-track">
+                <div class="gauge-fill ok" id="dr-gauge-fill" style="width:24%;"></div>
+              </div>
+            </div>
+
+            <div class="callout danger" id="dr-flag-box" style="display:none;">
+              <div class="callout-title">
+                <span class="stop-badge">STOP &middot; HARD HANDOFF</span>
+                <span>Title 24 &sect;130.1(e) DR / Bridge Flag</span>
+              </div>
+              <div id="dr-flag-text"></div>
+            </div>
+
+            <div>
+              <div class="field-label"><span>Pack Sizing &amp; Split Recommendation</span></div>
+              <div class="pack-list" id="pack-list"><div class="pack-row"><div><span class="sku-pill">RMJS-8T-DV-B</span><div class="tiny-muted" style="margin-top:3px;">Vive PowPak 0-10V Dimming (8 A max, 120/277V)</div></div><div class="pack-row-qty">1 EA</div></div></div>
+              <div class="pack-split-chips" id="pack-split-chips"></div>
+            </div>
+
+            <div class="callout warn" id="dl-advisory-box" style="display:none;">
+              <div class="callout-title">Daylight Sensor (DL) Advisory</div>
+              <div id="dl-advisory-text"></div>
+            </div>
+
+            <div class="callout dlm" id="bz-ve-callout" style="display:none;">
+              <div class="callout-title">BZ-150 VE Tier Comparison</div>
+              <div>For simple ON/OFF switching zones without digital bus dimming, compare <strong>BZ-150</strong> (VE power pack) against <span class="sku-pill">LMRC-211</span>. Use <span class="sku-pill">LMRC-211</span> when 0-10V dimming, scene control, or DLM local bus power (250 mA) is required.</div>
+            </div>
+
+            <div class="callout accent" id="voltage-note-box" style="display:none;">
+              <div class="callout-title">Voltage Compatibility Note</div>
+              <div id="voltage-note-text"></div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" id="save-load-btn" type="button">Add to Job Log</button>
+              <button class="btn" id="copy-load-btn" type="button">Copy Summary</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DLM BUS & NO-LOOP CHECKER -->
+    <section class="tab-panel" id="tab-bus" role="tabpanel">
+      <div class="split-grid">
+        <!-- Bus Inputs -->
+        <div class="card stack">
+          <div class="card-title">
+            <span>DLM Local Bus Inputs</span>
+            <span class="mono-note">Legrand / Wattstopper</span>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <label class="field-label" for="bus-ctrl-qty"><span>LMRC-211 Controllers</span></label>
+              <div class="stepper">
+                <button class="step-btn" id="bus-ctrl-minus" type="button" aria-label="Decrease controllers">&minus;</button>
+                <input class="input-box" id="bus-ctrl-qty" type="number" min="0" max="16" step="1" value="2" inputmode="numeric" style="text-align:center;">
+                <button class="step-btn" id="bus-ctrl-plus" type="button" aria-label="Increase controllers">+</button>
+              </div>
+              <div class="tiny-muted" style="margin-top:4px;">250 mA supply each (800 mA bus cap)</div>
+            </div>
+
+            <div>
+              <label class="field-label" for="bus-devices"><span>Communicating Devices</span></label>
+              <input class="input-box" id="bus-devices" type="number" min="0" max="100" step="1" value="14" inputmode="numeric">
+              <div class="tiny-muted" style="margin-top:4px;">Limit: &le; 48 total on local bus</div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <label class="field-label" for="bus-loads"><span>Load Addresses Used</span></label>
+              <input class="input-box" id="bus-loads" type="number" min="0" max="128" step="1" value="12" inputmode="numeric">
+              <div class="tiny-muted" style="margin-top:4px;">Limit: &le; 64 load addresses</div>
+            </div>
+
+            <div>
+              <label class="field-label" for="bus-cable"><span>Est. LMRJ Cat5e (ft)</span></label>
+              <input class="input-box" id="bus-cable" type="number" min="0" max="5000" step="10" value="350" inputmode="numeric">
+              <div class="tiny-muted" style="margin-top:4px;">Max 1,000 ft total</div>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="bus-avg-ma">
+              <span>Est. Draw / Non-Controller Device (mA)</span>
+              <span class="mono-note" id="bus-nonctrl-count">12 devices</span>
+            </label>
+            <input class="input-box" id="bus-avg-ma" type="number" min="0" max="100" step="1" value="20" inputmode="numeric">
+            <div class="tiny-muted" style="margin-top:4px;">Planning estimate for sensors/switches on the bus</div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:2px 0;">
+
+          <div class="card-title" style="margin-bottom:0;">
+            <span>No-Loop Topology Check</span>
+            <span class="mono-note">E = N &minus; 1</span>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <label class="field-label" for="topo-nodes"><span>Nodes (Devices)</span></label>
+              <input class="input-box" id="topo-nodes" type="number" min="1" max="100" step="1" value="14" inputmode="numeric">
+            </div>
+            <div>
+              <label class="field-label" for="topo-edges"><span>Edges (LMRJ Cables)</span></label>
+              <input class="input-box" id="topo-edges" type="number" min="0" max="120" step="1" value="13" inputmode="numeric">
+            </div>
+          </div>
+
+          <label class="toggle-row" for="single-conn-toggle">
+            <div>
+              <div class="toggle-row-title">Every device connected only once?</div>
+              <div class="toggle-row-sub">Open tree / daisy-chain topology (no return loop)</div>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="single-conn-toggle" checked>
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <!-- Bus Outputs -->
+        <div class="stack">
+          <div class="callout danger">
+            <div class="callout-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              Critical Port Warning
+            </div>
+            <div><strong>Never plug DLM local bus into an Ethernet port</strong> (requires <span class="sku-pill">LMCI-100</span>).</div>
+          </div>
+
+          <div class="card stack">
+            <div class="card-title">
+              <span>Local Network Limit Gauges</span>
+              <span class="status-chip ok" id="bus-overall-chip">ALL PASS</span>
+            </div>
+
+            <div class="gauge-block">
+              <div class="gauge-head">
+                <span>Communicating Devices</span>
+                <span class="gauge-meta" id="g-dev-meta">14 / 48</span>
+              </div>
+              <div class="gauge-track"><div class="gauge-fill ok" id="g-dev-fill"></div></div>
+            </div>
+
+            <div class="gauge-block">
+              <div class="gauge-head">
+                <span>Load Addresses</span>
+                <span class="gauge-meta" id="g-load-meta">12 / 64</span>
+              </div>
+              <div class="gauge-track"><div class="gauge-fill ok" id="g-load-fill"></div></div>
+            </div>
+
+            <div class="gauge-block">
+              <div class="gauge-head">
+                <span>Bus Power Cap (800 mA max)</span>
+                <span class="gauge-meta" id="g-pwr-meta">240 est / 500 mA avail</span>
+              </div>
+              <div class="gauge-track"><div class="gauge-fill ok" id="g-pwr-fill"></div></div>
+              <div class="tiny-muted" id="g-pwr-note">2 &times; LMRC-211 = 500 mA supplied (max 800 mA usable cap on bus).</div>
+            </div>
+
+            <div class="gauge-block">
+              <div class="gauge-head">
+                <span>LMRJ Cat5e Cable Length</span>
+                <span class="gauge-meta" id="g-cable-meta">350 / 1,000 ft</span>
+              </div>
+              <div class="gauge-track"><div class="gauge-fill ok" id="g-cable-fill"></div></div>
+              <div class="tiny-muted" id="g-cable-note">150 ft/device rule-of-thumb: 2,100 ft (capped at 1,000 ft max).</div>
+            </div>
+
+            <div class="callout ok" id="topo-result-box">
+              <div class="callout-title" id="topo-result-title">PASS &mdash; Open Tree / Daisy-Chain</div>
+              <div id="topo-result-text">13 edges for 14 nodes (E = N &minus; 1) with single connections confirmed.</div>
+            </div>
+
+            <div class="svg-stage" style="padding:8px;">
+              <svg id="topo-svg" viewBox="0 0 360 92" role="img" aria-label="Topology diagram"></svg>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn" id="sync-nodes-btn" type="button">Sync Nodes = Devices</button>
+              <button class="btn btn-primary" id="copy-bus-btn" type="button">Copy Bus Check</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SENSOR QUICK-ESTIMATOR -->
+    <section class="tab-panel" id="tab-sensor" role="tabpanel">
+      <div class="split-grid">
+        <!-- Sensor Inputs -->
+        <div class="card stack">
+          <div class="card-title">
+            <span>Room Dimensions</span>
+            <span class="mono-note">Auto-Layout</span>
+          </div>
+
+          <div>
+            <div class="field-label"><span>Platform</span></div>
+            <div class="segmented" role="group" aria-label="Sensor Platform">
+              <button class="seg-btn vive active" data-platform="vive" type="button">Lutron Vive</button>
+              <button class="seg-btn dlm" data-platform="dlm" type="button">Wattstopper DLM</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="room-name-input"><span>Room Label (optional)</span></label>
+            <input class="input-box text-input" id="room-name-input" type="text" placeholder="e.g., Conf Room 204 or Bay A" maxlength="60">
+          </div>
+
+          <div class="three-col">
+            <div>
+              <label class="field-label" for="room-len"><span>Length (ft)</span></label>
+              <input class="input-box" id="room-len" type="number" min="4" max="300" step="1" value="32" inputmode="decimal">
+            </div>
+            <div>
+              <label class="field-label" for="room-wid"><span>Width (ft)</span></label>
+              <input class="input-box" id="room-wid" type="number" min="4" max="300" step="1" value="20" inputmode="decimal">
+            </div>
+            <div>
+              <label class="field-label" for="room-mh"><span>Ceiling MH</span></label>
+              <input class="input-box" id="room-mh" type="number" min="6" max="45" step="0.5" value="10" inputmode="decimal">
+            </div>
+          </div>
+
+          <label class="toggle-row" for="force-corner-toggle">
+            <div>
+              <div class="toggle-row-title">Use Corner / Wall Mount (8'-0" AFF)</div>
+              <div class="toggle-row-sub" id="corner-toggle-sub">Auto-triggers when ceiling MH &gt; 12 ft</div>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="force-corner-toggle">
+              <span class="slider"></span>
+            </span>
+          </label>
+
+          <div class="callout accent">
+            <div class="callout-title">Mounting Rules Reference</div>
+            <div class="tiny-muted" style="color:var(--text);">
+              <strong>Ceiling 360&deg;:</strong> <span class="sku-pill">LRF2-OCR2B-P-WH</span> (max 12' MH) &middot; <span class="sku-pill">LMDC-100</span> (12' Maj / 10' Min radius @ 9' MH).<br>
+              <strong>Corner/Wall (8'-0" AFF):</strong> <span class="sku-pill">LRF2-OKLB-P-WH</span> (50' throw) &middot; <span class="sku-pill">LMDX-100</span> (35' Maj / 18' Min).
+            </div>
+          </div>
+        </div>
+
+        <!-- Sensor Outputs & SVG Sketch -->
+        <div class="stack">
+          <div class="card stack">
+            <div class="card-title">
+              <span>Estimated Sensor Plan</span>
+              <span class="status-chip ok" id="sensor-mount-chip">Ceiling 360&deg;</span>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-box">
+                <div class="kpi-label">Recommended SKU</div>
+                <div class="kpi-value" id="sensor-sku-out" style="font-size:1.05rem;">LRF2-OCR2B-P-WH</div>
+                <div class="kpi-sub" id="sensor-mount-sub">Ceiling mount @ 10' MH</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Estimated Qty</div>
+                <div class="kpi-value" id="sensor-qty-out">2 EA</div>
+                <div class="kpi-sub" id="sensor-pattern-sub">1/4 &amp; 3/4 spacing</div>
+              </div>
+            </div>
+
+            <div class="svg-stage">
+              <svg id="room-svg" viewBox="0 0 380 260" role="img" aria-label="Top-down room sensor coverage sketch"></svg>
+            </div>
+
+            <div class="legend-row" id="sensor-legend">
+              <span class="legend-item"><span class="dot" style="background:var(--accent);"></span>Sensor Head</span>
+              <span class="legend-item"><span class="dot" style="background:rgba(56,189,248,0.45);border:1px solid var(--accent);"></span>Minor / Primary Zone</span>
+              <span class="legend-item"><span class="dot" style="background:transparent;border:1.5px dashed var(--warn);"></span>Major / Throw Limit</span>
+            </div>
+
+            <div class="callout warn" id="sensor-mh-note" style="display:none;">
+              <div class="callout-title">Auto-Switched to 8'-0" AFF Corner/Wall Mount</div>
+              <div id="sensor-mh-note-text"></div>
+            </div>
+
+            <div class="tiny-muted" id="sensor-coverage-summary"></div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" id="save-room-btn" type="button">Add Room to Local Log</button>
+              <button class="btn" id="copy-room-btn" type="button">Copy Plain-Text</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Primary mobile navigation">
+    <button class="nav-item active" data-tab="load" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span>Load &amp; Packs</span>
+    </button>
+    <button class="nav-item" data-tab="bus" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><line x1="8.7" y1="7.5" x2="10.5" y2="15.2"/><line x1="15.3" y1="7.5" x2="13.5" y2="15.2"/></svg>
+      <span>DLM Bus</span>
+    </button>
+    <button class="nav-item" data-tab="sensor" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+      <span>Sensors</span>
+    </button>
+  </nav>
+
+  <!-- Local Job Log Modal -->
+  <div class="modal-backdrop" id="log-modal" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="log-modal-title">
+      <div class="modal-header">
+        <div class="modal-title" id="log-modal-title">
+          <span>Local Job Log</span>
+          <span class="privacy-pill">Local Only</span>
+        </div>
+        <button class="icon-btn" id="close-log-btn" type="button" aria-label="Close Job Log">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label class="field-label" for="job-notes-input"><span>Quick Job Notes (auto-saved locally)</span></label>
+          <textarea class="input-box text-input" id="job-notes-input" rows="3" placeholder="Field notes, circuit tags, panel refs..." style="resize:vertical;min-height:76px;"></textarea>
+        </div>
+
+        <div class="card-title" style="margin:4px 0 0;">
+          <span>Saved Entries</span>
+          <span class="mono-note" id="log-modal-count">0 items</span>
+        </div>
+        <div id="log-entries-list" class="stack" style="gap:8px;"></div>
+
+        <div class="confirm-box" id="clear-confirm-box">
+          <div style="font-size:0.84rem;font-weight:700;color:var(--danger);">Clear all saved entries and notes on this device?</div>
+          <div class="btn-row">
+            <button class="btn" id="cancel-clear-btn" type="button">Cancel</button>
+            <button class="btn btn-danger" id="confirm-clear-btn" type="button">Yes, Clear Data</button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="copy-all-log-btn" type="button">Copy All as Text</button>
+          <button class="btn btn-danger" id="clear-data-btn" type="button">Clear Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'pocket_controls_calc_v1';
+
+      const state = {
+        theme: 'dark',
+        tab: 'load',
+        platform: 'vive',
+        voltage: 120,
+        wattage: 40,
+        qty: 24,
+        ctrlType: 'dimming',
+        chCircuits: 1,
+        dlEnabled: false,
+        bus: {
+          ctrlQty: 2,
+          devices: 14,
+          loads: 12,
+          cableFt: 350,
+          avgMa: 20,
+          nodes: 14,
+          edges: 13,
+          singleConn: true
+        },
+        sensor: {
+          roomName: '',
+          length: 32,
+          width: 20,
+          mh: 10,
+          forceCorner: false
+        },
+        notes: '',
+        log: []
+      };
+
+      let lastLoadSummary = '';
+      let lastBusSummary = '';
+      let lastSensorSummary = '';
+      let toastTimer = null;
+
+      const memoryStore = {};
+      const safeStorage = {
+        get: function (key) {
+          try {
+            if (typeof window !== 'undefined' && window.localStorage) {
+              return window.localStorage.getItem(key);
+            }
+          } catch (err) {
+            // Sandboxed iframe / iOS WKWebView SecurityError
+          }
+          return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+        },
+        set: function (key, val) {
+          memoryStore[key] = val;
+          try {
+            if (typeof window !== 'undefined' && window.localStorage) {
+              window.localStorage.setItem(key, val);
+            }
+          } catch (err) {
+            // Sandboxed iframe / QuotaExceededError - kept in memoryStore
+          }
+        },
+        remove: function (key) {
+          delete memoryStore[key];
+          try {
+            if (typeof window !== 'undefined' && window.localStorage) {
+              window.localStorage.removeItem(key);
+            }
+          } catch (err) {
+            // Ignore storage access errors
+          }
+        }
+      };
+
+      function safeReadStorage() {
+        try {
+          const raw = safeStorage.get(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (parsed.theme === 'light' || parsed.theme === 'dark') state.theme = parsed.theme;
+            if (typeof parsed.notes === 'string') state.notes = parsed.notes;
+            if (Array.isArray(parsed.log)) state.log = parsed.log;
+          }
+        } catch (err) {
+          // Malformed JSON or blocked storage - continue with defaults
+        }
+      }
+
+      function safeWriteStorage() {
+        try {
+          safeStorage.set(STORAGE_KEY, JSON.stringify({
+            theme: state.theme,
+            notes: state.notes,
+            log: state.log
+          }));
+        } catch (err) {
+          // Keep running in memory
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2100);
+      }
+
+      function copyText(text, successMsg) {
+        try {
+          if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              showToast(successMsg || 'Copied to clipboard');
+            }).catch(function () {
+              fallbackCopy(text, successMsg);
+            });
+            return;
+          }
+        } catch (err) {
+          // Clipboard API blocked in sandboxed WebView
+        }
+        fallbackCopy(text, successMsg);
+      }
+
+      function fallbackCopy(text, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg || 'Copied to clipboard');
+        } catch (err) {
+          showToast('Copy unavailable in this browser');
+        }
+      }
+
+      function clampNum(val, min, max, fallback) {
+        const n = parseFloat(val);
+        if (!Number.isFinite(n)) return fallback;
+        return Math.min(max, Math.max(min, n));
+      }
+
+      function fmtNum(n, dec) {
+        const safe = Number.isFinite(n) ? n : 0;
+        return safe.toLocaleString(undefined, {
+          minimumFractionDigits: dec || 0,
+          maximumFractionDigits: dec || 0
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        const meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', state.theme === 'dark' ? '#0b1120' : '#f1f5f9');
+        const icon = document.getElementById('theme-icon');
+        if (state.theme === 'dark') {
+          icon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+        } else {
+          icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        }
+      }
+
+      function setTab(tabName) {
+        state.tab = tabName;
+        document.querySelectorAll('.tab-panel').forEach(function (panel) {
+          panel.classList.toggle('active', panel.id === 'tab-' + tabName);
+        });
+        document.querySelectorAll('[data-tab]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+        });
+        if (tabName === 'sensor') renderSensor();
+        if (tabName === 'bus') renderBus();
+      }
+
+      function setPlatform(plat) {
+        state.platform = plat;
+        document.querySelectorAll('[data-platform]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-platform') === plat);
+        });
+        renderLoad();
+        renderSensor();
+      }
+
+      /* ---------------- TAB 1: LOAD & PACK SPLITTER ---------------- */
+      function renderLoad() {
+        const v = state.voltage > 0 ? state.voltage : 120;
+        const w = Math.max(0, state.wattage);
+        const q = Math.max(0, Math.round(state.qty));
+        const totalW = w * q;
+        const amps = v > 0 ? totalW / v : 0;
+
+        document.getElementById('out-watts').textContent = fmtNum(totalW, 0) + ' W';
+        document.getElementById('out-watts-formula').textContent = fmtNum(w, 0) + ' W \u00d7 ' + fmtNum(q, 0) + ' EA';
+        document.getElementById('out-amps').textContent = fmtNum(amps, 2) + ' A';
+        document.getElementById('out-amps-formula').textContent = '@ ' + v + 'V single-phase';
+
+        const pChip = document.getElementById('load-platform-chip');
+        pChip.textContent = state.platform === 'vive' ? 'Lutron Vive' : 'Wattstopper DLM';
+        pChip.className = 'status-chip ' + (state.platform === 'vive' ? 'warn' : 'ok');
+
+        document.getElementById('ch-circuit-wrap').style.display = state.ctrlType === 'receptacle' ? 'block' : 'none';
+        document.getElementById('bz-ve-callout').style.display = state.platform === 'dlm' ? 'block' : 'none';
+
+        const packs = [];
+        let maxPerPackA = 8;
+        let splitCount = 1;
+        let voltageNote = '';
+        let dlNote = '';
+
+        if (state.platform === 'vive') {
+          if (state.ctrlType === 'dimming') {
+            maxPerPackA = 8;
+            splitCount = Math.max(1, Math.ceil(amps / maxPerPackA));
+            packs.push({
+              sku: 'RMJS-8T-DV-B',
+              desc: 'Vive PowPak 0-10V Dimming (8 A max, 120/277V)',
+              qty: splitCount
+            });
+            if (v === 347) {
+              voltageNote = 'RMJS-8T-DV-B is rated 120/277V. For 347V Canadian circuits, verify 347V-rated Vive module or step-down/relay pairing.';
+            }
+          } else if (state.ctrlType === 'switching') {
+            maxPerPackA = 16;
+            splitCount = Math.max(1, Math.ceil(amps / maxPerPackA));
+            packs.push({
+              sku: 'RMJS-16R-DV-B',
+              desc: 'Vive PowPak Switching Default (16 A max, 120/277V)',
+              qty: splitCount
+            });
+            if (v === 347) {
+              voltageNote = 'RMJS-16R-DV-B is rated 120/277V. Confirm 347V-rated switching hardware before submittal.';
+            }
+          } else if (state.ctrlType === 'receptacle') {
+            maxPerPackA = 20;
+            const chCount = Math.max(1, Math.round(state.chCircuits));
+            const byAmp = Math.max(1, Math.ceil(amps / maxPerPackA));
+            splitCount = Math.max(chCount, byAmp);
+            packs.push({
+              sku: 'RMJS-20R-DV-B',
+              desc: 'Controlled Receptacle Pack (1 per unique CH branch circuit, 20 A max)',
+              qty: splitCount
+            });
+            if (byAmp > chCount) {
+              voltageNote = 'Current draw (' + fmtNum(amps, 2) + ' A) exceeds ' + chCount + ' \u00d7 20 A circuit(s); pack count bumped to ' + splitCount + '.';
+            }
+          } else if (state.ctrlType === 'exterior') {
+            maxPerPackA = 20;
+            splitCount = Math.max(1, Math.ceil(amps / maxPerPackA));
+            packs.push({
+              sku: 'ETCB28254PCR',
+              desc: 'Exterior Timeclock / Photocell default (check load contact rating)',
+              qty: 1
+            });
+            if (amps > 20) {
+              voltageNote = 'Load exceeds 20 A single-relay capacity; add contactor(s) driven by ETCB28254PCR.';
+            }
+          }
+
+          if (state.dlEnabled) {
+            dlNote = 'Add +1\u20132 \u00d7 RMJS-8T-DV-B PowPak(s) for dedicated Daylight Sensor (DL) zone splitting.';
+            document.getElementById('dl-toggle-sub').textContent = 'Vive advisory: +1\u20132 \u00d7 RMJS-8T-DV-B';
+          } else {
+            document.getElementById('dl-toggle-sub').textContent = 'Adds dedicated daylight zone advisory';
+          }
+        } else {
+          // Wattstopper DLM
+          const is347 = v === 347;
+          maxPerPackA = is347 ? 15 : 20;
+          const lmrcSku = is347 ? 'LMRC-211-347' : 'LMRC-211';
+
+          if (state.ctrlType === 'dimming') {
+            splitCount = Math.max(1, Math.ceil(amps / maxPerPackA));
+            packs.push({
+              sku: lmrcSku,
+              desc: is347
+                ? 'DLM 1-Relay 0-10V Controller (15 A max, 347V, 250 mA bus)'
+                : 'DLM 1-Relay 0-10V Controller (20 A max, 120/277V, 250 mA bus)',
+              qty: splitCount
+            });
+          } else if (state.ctrlType === 'switching') {
+            splitCount = Math.max(1, Math.ceil(amps / maxPerPackA));
+            packs.push({
+              sku: lmrcSku,
+              desc: 'DLM digital ON/OFF relay (' + maxPerPackA + ' A max, 250 mA bus)',
+              qty: splitCount
+            });
+            packs.push({
+              sku: 'BZ-150 (VE Alt)',
+              desc: 'Value-engineered ON/OFF power pack option when no DLM bus is needed',
+              qty: Math.max(1, Math.ceil(amps / 20))
+            });
+          } else if (state.ctrlType === 'receptacle') {
+            const chCount = Math.max(1, Math.round(state.chCircuits));
+            const byAmp = Math.max(1, Math.ceil(amps / maxPerPackA));
+            splitCount = Math.max(chCount, byAmp);
+            packs.push({
+              sku: lmrcSku,
+              desc: 'Plug-load / CH circuit relay (' + maxPerPackA + ' A max, 1 per unique CH circuit)',
+              qty: splitCount
+            });
+            if (is347) {
+              voltageNote = 'Standard receptacles are typically 120V. Verify 347V circuit assignment before specifying LMRC-211-347.';
+            }
+          } else if (state.ctrlType === 'exterior') {
+            splitCount = Math.max(1, Math.ceil(amps / maxPerPackA));
+            packs.push({
+              sku: lmrcSku,
+              desc: 'Exterior zone relay controller (' + maxPerPackA + ' A max) w/ timeclock/photocell input',
+              qty: splitCount
+            });
+            if (amps > maxPerPackA) {
+              voltageNote = 'Load exceeds single ' + maxPerPackA + ' A relay rating; split across ' + splitCount + ' relays or drive an exterior contactor.';
+            }
+          }
+
+          if (state.dlEnabled) {
+            dlNote = 'Pair with LMLS-400 (closed-loop) for sidelight/skylight interior rooms or LMLS-500 (open-loop) for atrium/window wall harvesting.';
+            document.getElementById('dl-toggle-sub').textContent = 'DLM advisory: LMLS-400 / LMLS-500';
+          } else {
+            document.getElementById('dl-toggle-sub').textContent = 'Adds daylight sensor pairing advisory';
+          }
+        }
+
+        // Pack capacity gauge (vs. single pack, or per-pack avg after split)
+        const packCapTotal = splitCount * maxPerPackA;
+        const singleUtilPct = maxPerPackA > 0 ? (amps / maxPerPackA) * 100 : 0;
+        const splitUtilPct = packCapTotal > 0 ? (amps / packCapTotal) * 100 : 0;
+        const pFill = document.getElementById('pack-gauge-fill');
+        const pLabel = document.getElementById('pack-gauge-label');
+        const pMeta = document.getElementById('pack-gauge-meta');
+
+        if (splitCount > 1) {
+          pLabel.textContent = 'Split Load Utilization (' + splitCount + ' packs)';
+          pMeta.textContent = fmtNum(amps, 2) + ' A / ' + packCapTotal + ' A (' + fmtNum(amps / splitCount, 2) + ' A/pack)';
+          pFill.style.width = Math.min(100, splitUtilPct) + '%';
+          pFill.className = 'gauge-fill ' + (splitUtilPct > 90 ? 'danger' : splitUtilPct > 80 ? 'warn' : 'ok');
+        } else {
+          pLabel.textContent = 'Single Pack Utilization';
+          pMeta.textContent = fmtNum(amps, 2) + ' A / ' + maxPerPackA + ' A';
+          pFill.style.width = Math.min(100, singleUtilPct) + '%';
+          pFill.className = 'gauge-fill ' + (singleUtilPct > 100 ? 'danger' : singleUtilPct > 80 ? 'warn' : 'ok');
+        }
+
+        // DR 4,000 W gauge & STOP badge
+        const drPct = (totalW / 4000) * 100;
+        const drFill = document.getElementById('dr-gauge-fill');
+        drFill.style.width = Math.min(100, drPct) + '%';
+        document.getElementById('dr-gauge-meta').textContent = fmtNum(totalW, 0) + ' / 4,000 W';
+        const drBox = document.getElementById('dr-flag-box');
+        if (totalW >= 4000) {
+          drFill.className = 'gauge-fill danger';
+          drBox.style.display = 'block';
+          document.getElementById('dr-flag-text').innerHTML = state.platform === 'dlm'
+            ? 'Total load is <strong>' + fmtNum(totalW, 0) + ' W (&ge; 4,000 W)</strong>. Flag mandatory <span class="sku-pill">LMBC-300</span> bridge handoff for Title 24 &sect;130.1(e) Demand Response.'
+            : 'Total load is <strong>' + fmtNum(totalW, 0) + ' W (&ge; 4,000 W)</strong>. Flag mandatory <span class="sku-pill">HJS-1-FM</span> / <span class="sku-pill">HJS-2-FM</span> Vive hub check for Title 24 &sect;130.1(e) Demand Response.';
+        } else {
+          drFill.className = 'gauge-fill ' + (drPct >= 80 ? 'warn' : 'ok');
+          drBox.style.display = 'none';
+        }
+
+        // Pack list UI
+        const packListEl = document.getElementById('pack-list');
+        packListEl.innerHTML = packs.map(function (p) {
+          return '<div class="pack-row">' +
+            '<div><span class="sku-pill">' + escapeHtml(p.sku) + '</span>' +
+            '<div class="tiny-muted" style="margin-top:3px;">' + escapeHtml(p.desc) + '</div></div>' +
+            '<div class="pack-row-qty">' + p.qty + ' EA</div>' +
+            '</div>';
+        }).join('');
+
+        // Per-pack split chips
+        const splitChipsEl = document.getElementById('pack-split-chips');
+        if (splitCount > 1 && amps > 0) {
+          const perPackA = amps / splitCount;
+          const chips = [];
+          const showMax = Math.min(splitCount, 8);
+          for (let i = 1; i <= showMax; i++) {
+            chips.push('<span class="split-chip">Pack ' + i + ': ' + fmtNum(perPackA, 2) + ' A</span>');
+          }
+          if (splitCount > 8) {
+            chips.push('<span class="split-chip">+' + (splitCount - 8) + ' more</span>');
+          }
+          splitChipsEl.innerHTML = chips.join('');
+        } else {
+          splitChipsEl.innerHTML = '';
+        }
+
+        // DL advisory
+        const dlBox = document.getElementById('dl-advisory-box');
+        if (dlNote) {
+          dlBox.style.display = 'block';
+          document.getElementById('dl-advisory-text').textContent = dlNote;
+        } else {
+          dlBox.style.display = 'none';
+        }
+
+        // Voltage note
+        const vBox = document.getElementById('voltage-note-box');
+        if (voltageNote) {
+          vBox.style.display = 'block';
+          document.getElementById('voltage-note-text').textContent = voltageNote;
+        } else {
+          vBox.style.display = 'none';
+        }
+
+        const ctrlNames = {
+          dimming: '0-10V Dimming',
+          switching: 'ON/OFF Switching',
+          receptacle: 'Receptacle / CH Circuit',
+          exterior: 'Exterior Wall/Site'
+        };
+        const packStr = packs.map(function (p) { return p.qty + 'x ' + p.sku; }).join(' | ');
+        const drStr = totalW >= 4000
+          ? ' | STOP HARD HANDOFF: ' + (state.platform === 'dlm' ? 'LMBC-300 bridge' : 'HJS-1-FM/HJS-2-FM hub')
+          : '';
+        lastLoadSummary = (state.platform === 'vive' ? 'Lutron Vive' : 'Wattstopper DLM') +
+          ' | ' + ctrlNames[state.ctrlType] + ' | ' + v + 'V | ' +
+          fmtNum(w, 0) + 'W x ' + q + ' = ' + fmtNum(totalW, 0) + 'W (' + fmtNum(amps, 2) + ' A) | ' +
+          packStr + (state.dlEnabled ? ' | DL: ' + dlNote : '') + drStr;
+      }
+
+      /* ---------------- TAB 2: DLM BUS & NO-LOOP CHECKER ---------------- */
+      function setGauge(fillId, metaId, value, limit, metaText) {
+        const pct = limit > 0 ? (value / limit) * 100 : 0;
+        const fill = document.getElementById(fillId);
+        fill.style.width = Math.min(100, pct) + '%';
+        fill.className = 'gauge-fill ' + (value > limit ? 'danger' : pct >= 80 ? 'warn' : 'ok');
+        document.getElementById(metaId).textContent = metaText;
+        return value > limit ? 'danger' : pct >= 80 ? 'warn' : 'ok';
+      }
+
+      function renderBus() {
+        const b = state.bus;
+        const ctrlQty = Math.max(0, Math.round(b.ctrlQty));
+        const devices = Math.max(0, Math.round(b.devices));
+        const loads = Math.max(0, Math.round(b.loads));
+        const cableFt = Math.max(0, b.cableFt);
+        const avgMa = Math.max(0, b.avgMa);
+        const nodes = Math.max(1, Math.round(b.nodes));
+        const edges = Math.max(0, Math.round(b.edges));
+
+        const nonCtrl = Math.max(0, devices - ctrlQty);
+        document.getElementById('bus-nonctrl-count').textContent = nonCtrl + ' non-ctrl';
+
+        const sDev = setGauge('g-dev-fill', 'g-dev-meta', devices, 48, devices + ' / 48');
+        const sLoad = setGauge('g-load-fill', 'g-load-meta', loads, 64, loads + ' / 64');
+        const sCable = setGauge('g-cable-fill', 'g-cable-meta', cableFt, 1000, fmtNum(cableFt, 0) + ' / 1,000 ft');
+
+        const ruleThumbFt = devices * 150;
+        document.getElementById('g-cable-note').textContent =
+          '150 ft/device rule-of-thumb: ' + fmtNum(ruleThumbFt, 0) + ' ft est.' +
+          (ruleThumbFt > 1000 ? ' (exceeds 1,000 ft max — split local network).' : '.');
+
+        const rawSupply = ctrlQty * 250;
+        const usableCap = Math.min(rawSupply, 800);
+        const estDraw = nonCtrl * avgMa;
+        const pwrLimit = 800;
+        const pwrFill = document.getElementById('g-pwr-fill');
+        const pwrPct = (Math.max(estDraw, 0) / pwrLimit) * 100;
+        let sPwr = 'ok';
+
+        if (estDraw > usableCap || estDraw > 800) {
+          sPwr = 'danger';
+          pwrFill.style.width = Math.min(100, (estDraw / Math.max(usableCap, 250)) * 100) + '%';
+          pwrFill.className = 'gauge-fill danger';
+        } else if (rawSupply > 800 || estDraw / Math.max(usableCap, 1) >= 0.8) {
+          sPwr = 'warn';
+          pwrFill.style.width = Math.min(100, pwrPct) + '%';
+          pwrFill.className = 'gauge-fill warn';
+        } else {
+          pwrFill.style.width = Math.min(100, pwrPct) + '%';
+          pwrFill.className = 'gauge-fill ok';
+        }
+        document.getElementById('g-pwr-meta').textContent = estDraw + ' est / ' + usableCap + ' mA avail';
+        document.getElementById('g-pwr-note').textContent =
+          ctrlQty + ' \u00d7 LMRC-211 = ' + rawSupply + ' mA supplied' +
+          (rawSupply > 800 ? ' (capped at 800 mA bus max — verify DLM power balance!).' : ' (800 mA bus cap).');
+
+        // Topology no-loop check
+        const topoBox = document.getElementById('topo-result-box');
+        const topoTitle = document.getElementById('topo-result-title');
+        const topoText = document.getElementById('topo-result-text');
+        let sTopo = 'ok';
+
+        if (edges >= nodes) {
+          sTopo = 'danger';
+          topoBox.className = 'callout danger';
+          topoTitle.textContent = 'FAIL \u2014 LOOP DETECTED';
+          topoText.textContent = 'Edges (' + edges + ') \u2265 Nodes (' + nodes + '). Never connect a device twice! Open the loop so E = N \u2212 1.';
+        } else if (!b.singleConn) {
+          sTopo = 'warn';
+          topoBox.className = 'callout warn';
+          topoTitle.textContent = 'CHECK \u2014 Confirm Single Connection';
+          topoText.textContent = 'Confirm every DLM device is connected only once (open tree or daisy-chain).';
+        } else if (edges < nodes - 1) {
+          sTopo = 'warn';
+          topoBox.className = 'callout warn';
+          topoTitle.textContent = 'WARN \u2014 Disconnected Segment';
+          topoText.textContent = 'Edges (' + edges + ') < Nodes \u2212 1 (' + (nodes - 1) + '). Missing ' + (nodes - 1 - edges) + ' LMRJ run(s) to join all devices.';
+        } else {
+          sTopo = 'ok';
+          topoBox.className = 'callout ok';
+          topoTitle.textContent = 'PASS \u2014 Open Tree / Daisy-Chain';
+          topoText.textContent = edges + ' edges for ' + nodes + ' nodes (E = N \u2212 1) with single connections confirmed.';
+        }
+
+        // Overall status chip
+        const statuses = [sDev, sLoad, sCable, sPwr, sTopo];
+        const overallChip = document.getElementById('bus-overall-chip');
+        if (statuses.indexOf('danger') !== -1) {
+          overallChip.textContent = 'FAIL / OVER LIMIT';
+          overallChip.className = 'status-chip danger';
+        } else if (statuses.indexOf('warn') !== -1) {
+          overallChip.textContent = 'REVIEW WARNINGS';
+          overallChip.className = 'status-chip warn';
+        } else {
+          overallChip.textContent = 'ALL PASS';
+          overallChip.className = 'status-chip ok';
+        }
+
+        // Draw compact SVG topology preview
+        const svg = document.getElementById('topo-svg');
+        const isLoop = edges >= nodes;
+        const isDisc = edges < nodes - 1;
+        const lineColor = isLoop ? '#ef4444' : isDisc ? '#f59e0b' : '#22c55e';
+        const nodeColor = state.theme === 'dark' ? '#162033' : '#ffffff';
+        const textColor = state.theme === 'dark' ? '#cbd5e1' : '#334155';
+
+        let diagram = '';
+        if (isLoop) {
+          diagram =
+            '<line x1="60" y1="46" x2="140" y2="28" stroke="' + lineColor + '" stroke-width="3"/>' +
+            '<line x1="140" y1="28" x2="220" y2="28" stroke="' + lineColor + '" stroke-width="3"/>' +
+            '<line x1="220" y1="28" x2="300" y2="46" stroke="' + lineColor + '" stroke-width="3"/>' +
+            '<line x1="60" y1="46" x2="300" y2="46" stroke="' + lineColor + '" stroke-width="3" stroke-dasharray="6 4"/>' +
+            '<text x="180" y="76" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="700" font-family="monospace">LOOP DETECTED (REMOVE RETURN CABLE)</text>';
+          [[60,46],[140,28],[220,28],[300,46]].forEach(function (pt, idx) {
+            diagram += '<circle cx="' + pt[0] + '" cy="' + pt[1] + '" r="10" fill="' + nodeColor + '" stroke="' + lineColor + '" stroke-width="2.5"/>' +
+              '<text x="' + pt[0] + '" y="' + (pt[1] + 3.5) + '" text-anchor="middle" fill="' + textColor + '" font-size="9" font-weight="700">' + (idx + 1) + '</text>';
+          });
+        } else if (isDisc) {
+          diagram =
+            '<line x1="60" y1="42" x2="140" y2="42" stroke="' + lineColor + '" stroke-width="3"/>' +
+            '<line x1="220" y1="42" x2="300" y2="42" stroke="' + lineColor + '" stroke-width="3"/>' +
+            '<line x1="152" y1="42" x2="208" y2="42" stroke="' + lineColor + '" stroke-width="2" stroke-dasharray="4 4" opacity="0.6"/>' +
+            '<text x="180" y="76" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="700" font-family="monospace">OPEN GAP: E &lt; N - 1</text>';
+          [[60,42],[140,42],[220,42],[300,42]].forEach(function (pt, idx) {
+            diagram += '<circle cx="' + pt[0] + '" cy="' + pt[1] + '" r="10" fill="' + nodeColor + '" stroke="' + lineColor + '" stroke-width="2.5"/>' +
+              '<text x="' + pt[0] + '" y="' + (pt[1] + 3.5) + '" text-anchor="middle" fill="' + textColor + '" font-size="9" font-weight="700">' + (idx + 1) + '</text>';
+          });
+        } else {
+          diagram =
+            '<line x1="60" y1="42" x2="140" y2="42" stroke="' + lineColor + '" stroke-width="3"/>' +
+            '<line x1="140" y1="42" x2="220" y2="42" stroke="' + lineColor + '" stroke-width="3"/>' +
+            '<line x1="220" y1="42" x2="300" y2="42" stroke="' + lineColor + '" stroke-width="3"/>' +
+            '<text x="180" y="76" text-anchor="middle" fill="#22c55e" font-size="11" font-weight="700" font-family="monospace">VALID OPEN DAISY-CHAIN (E = N - 1)</text>';
+          [[60,42],[140,42],[220,42],[300,42]].forEach(function (pt, idx) {
+            diagram += '<circle cx="' + pt[0] + '" cy="' + pt[1] + '" r="10" fill="' + nodeColor + '" stroke="' + lineColor + '" stroke-width="2.5"/>' +
+              '<text x="' + pt[0] + '" y="' + (pt[1] + 3.5) + '" text-anchor="middle" fill="' + textColor + '" font-size="9" font-weight="700">' + (idx + 1) + '</text>';
+          });
+        }
+        svg.innerHTML = diagram;
+
+        lastBusSummary = 'DLM Bus Check | Ctrl: ' + ctrlQty + 'x LMRC-211 (' + usableCap + ' mA avail, ' + estDraw + ' mA est) | ' +
+          'Devices: ' + devices + '/48 | Loads: ' + loads + '/64 | Cable: ' + cableFt + '/1000 ft | ' +
+          'Topology: ' + nodes + 'N / ' + edges + 'E (' + (sTopo === 'ok' ? 'PASS' : sTopo === 'danger' ? 'LOOP FAIL' : 'WARN') + ') | ' +
+          'Safety: Never plug DLM into Ethernet (requires LMCI-100).';
+      }
+
+      /* ---------------- TAB 3: SENSOR QUICK-ESTIMATOR ---------------- */
+      function renderSensor() {
+        const s = state.sensor;
+        const L = clampNum(s.length, 4, 300, 32);
+        const W = clampNum(s.width, 4, 300, 20);
+        const MH = clampNum(s.mh, 6, 45, 10);
+        const autoCorner = MH > 12;
+        const useCorner = autoCorner || s.forceCorner;
+
+        const isVive = state.platform === 'vive';
+        let sku = '';
+        let mountLabel = '';
+        let majR = 12;
+        let minR = 10;
+        let placements = [];
+        let patternText = '';
+
+        if (!useCorner) {
+          // Ceiling 360° mount
+          mountLabel = 'Ceiling 360\u00b0';
+          if (isVive) {
+            sku = 'LRF2-OCR2B-P-WH';
+            majR = 16; // nominal 32' diam @ <=12' MH
+            minR = 12; // tighter minor motion spacing
+          } else {
+            sku = 'LMDC-100';
+            majR = 12; // 12' Maj radius @ 9' MH nominal
+            minR = 10; // 10' Min radius @ 9' MH nominal
+          }
+          // Effective grid spacing <= 2 * minR (keeps overlap tight)
+          const step = minR * 2;
+          const cols = Math.max(1, Math.ceil(L / step));
+          const rows = Math.max(1, Math.ceil(W / step));
+
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              placements.push({
+                x: ((c + 0.5) / cols) * L,
+                y: ((r + 0.5) / rows) * W,
+                type: 'ceiling'
+              });
+            }
+          }
+          if (cols === 1 && rows === 1) {
+            patternText = '1/2 centered';
+          } else if ((cols === 2 && rows === 1) || (cols === 1 && rows === 2)) {
+            patternText = '1/4 & 3/4 along long axis';
+          } else {
+            patternText = cols + ' \u00d7 ' + rows + ' balanced grid';
+          }
+        } else {
+          // Corner / Wall mount @ 8'-0" AFF
+          mountLabel = 'Corner / Wall 8\'-0" AFF';
+          if (isVive) {
+            sku = 'LRF2-OKLB-P-WH';
+            majR = 50; // 50' throw
+            minR = 28;
+          } else {
+            sku = 'LMDX-100';
+            majR = 35; // 35' Maj
+            minR = 18; // 18' Min
+          }
+          const diag = Math.hypot(L, W);
+          if (diag <= majR * 1.05 && L <= majR && W <= majR) {
+            placements.push({ x: 0.6, y: 0.6, type: 'corner', angle: 0 });
+            patternText = '1 corner @ 8\'-0" AFF';
+          } else {
+            // Two opposite corners, or add side stations for very large bays
+            const countPairs = Math.max(1, Math.ceil(L / (majR * 1.45)));
+            if (countPairs === 1) {
+              placements.push({ x: 0.6, y: 0.6, type: 'corner', angle: 0 });
+              placements.push({ x: L - 0.6, y: W - 0.6, type: 'corner', angle: 180 });
+              patternText = '2 opposite corners @ 8\'-0" AFF';
+            } else {
+              for (let i = 0; i < countPairs; i++) {
+                const px = ((i + 0.5) / countPairs) * L;
+                placements.push({ x: px, y: 0.6, type: 'wall' });
+                placements.push({ x: px, y: W - 0.6, type: 'wall' });
+              }
+              patternText = (countPairs * 2) + ' wall-mounted @ 8\'-0" AFF';
+            }
+          }
+        }
+
+        document.getElementById('sensor-sku-out').textContent = sku;
+        document.getElementById('sensor-qty-out').textContent = placements.length + ' EA';
+        document.getElementById('sensor-pattern-sub').textContent = patternText;
+        document.getElementById('sensor-mount-sub').textContent = useCorner
+          ? 'Mount @ 8\'-0" AFF (MH ' + MH + '\')'
+          : 'Ceiling mount @ ' + MH + '\' MH';
+
+        const chip = document.getElementById('sensor-mount-chip');
+        chip.textContent = mountLabel;
+        chip.className = 'status-chip ' + (useCorner ? 'warn' : 'ok');
+
+        const mhNote = document.getElementById('sensor-mh-note');
+        if (autoCorner) {
+          mhNote.style.display = 'block';
+          document.getElementById('sensor-mh-note-text').textContent =
+            'Ceiling height (' + MH + ' ft) exceeds the 12 ft max for ceiling 360\u00b0 sensors. Auto-switched to 8\'-0" AFF corner/wall mount (' + sku + ').';
+        } else {
+          mhNote.style.display = 'none';
+        }
+
+        document.getElementById('sensor-coverage-summary').textContent =
+          fmtNum(L, 0) + '\' \u00d7 ' + fmtNum(W, 0) + '\' (' + fmtNum(L * W, 0) + ' sq ft) \u2022 ' +
+          sku + ' radius: ' + majR + '\' major / ' + minR + '\' minor.';
+
+        // Draw SVG room sketch with clipped coverage circles
+        const svg = document.getElementById('room-svg');
+        const vbW = 380;
+        const vbH = 260;
+        const padX = 44;
+        const padY = 34;
+        const maxDrawW = vbW - padX * 2;
+        const maxDrawH = vbH - padY * 2;
+        const scale = Math.min(maxDrawW / L, maxDrawH / W);
+        const rw = L * scale;
+        const rh = W * scale;
+        const ox = (vbW - rw) / 2;
+        const oy = (vbH - rh) / 2;
+
+        const isDark = state.theme === 'dark';
+        const roomFill = isDark ? '#0f172a' : '#f8fafc';
+        const roomStroke = isDark ? '#64748b' : '#475569';
+        const gridStroke = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(71,85,105,0.12)';
+        const labelColor = isDark ? '#cbd5e1' : '#1e293b';
+        const accent = isVive ? '#f59e0b' : '#14b8a6';
+        const minFill = isVive ? 'rgba(245,158,11,0.18)' : 'rgba(20,184,166,0.18)';
+        const majStroke = isVive ? '#fbbf24' : '#2dd4bf';
+
+        let gridLines = '';
+        const gridStepFt = Math.max(4, Math.round(Math.max(L, W) / 8 / 2) * 2 || 4);
+        for (let gx = gridStepFt; gx < L; gx += gridStepFt) {
+          const x = ox + gx * scale;
+          gridLines += '<line x1="' + x.toFixed(1) + '" y1="' + oy.toFixed(1) + '" x2="' + x.toFixed(1) + '" y2="' + (oy + rh).toFixed(1) + '" stroke="' + gridStroke + '" stroke-width="1"/>';
+        }
+        for (let gy = gridStepFt; gy < W; gy += gridStepFt) {
+          const y = oy + gy * scale;
+          gridLines += '<line x1="' + ox.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + (ox + rw).toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="' + gridStroke + '" stroke-width="1"/>';
+        }
+
+        let coverageSvg = '';
+        let dotsSvg = '';
+        placements.forEach(function (pt, idx) {
+          const cx = ox + pt.x * scale;
+          const cy = oy + pt.y * scale;
+          const rMajPx = majR * scale;
+          const rMinPx = minR * scale;
+          coverageSvg +=
+            '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + rMajPx.toFixed(1) + '" fill="none" stroke="' + majStroke + '" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.85"/>' +
+            '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + rMinPx.toFixed(1) + '" fill="' + minFill + '" stroke="' + accent + '" stroke-width="1.2"/>';
+
+          dotsSvg +=
+            '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="7" fill="' + accent + '" stroke="' + roomFill + '" stroke-width="2"/>' +
+            '<text x="' + cx.toFixed(1) + '" y="' + (cy + 3).toFixed(1) + '" text-anchor="middle" fill="#0b1120" font-size="8" font-weight="800" font-family="monospace">' + (idx + 1) + '</text>';
+        });
+
+        svg.innerHTML =
+          '<defs><clipPath id="roomClip"><rect x="' + ox.toFixed(1) + '" y="' + oy.toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + rh.toFixed(1) + '"/></clipPath></defs>' +
+          '<rect x="' + ox.toFixed(1) + '" y="' + oy.toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + rh.toFixed(1) + '" fill="' + roomFill + '" stroke="' + roomStroke + '" stroke-width="2"/>' +
+          '<g clip-path="url(#roomClip)">' + gridLines + coverageSvg + '</g>' +
+          '<rect x="' + ox.toFixed(1) + '" y="' + oy.toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + rh.toFixed(1) + '" fill="none" stroke="' + roomStroke + '" stroke-width="2"/>' +
+          dotsSvg +
+          // Dimension labels
+          '<text x="' + (ox + rw / 2).toFixed(1) + '" y="' + (oy - 10).toFixed(1) + '" text-anchor="middle" fill="' + labelColor + '" font-size="11" font-weight="700" font-family="monospace">' + fmtNum(L, 0) + '\' Length</text>' +
+          '<text x="' + (ox - 14).toFixed(1) + '" y="' + (oy + rh / 2).toFixed(1) + '" text-anchor="middle" fill="' + labelColor + '" font-size="11" font-weight="700" font-family="monospace" transform="rotate(-90 ' + (ox - 14).toFixed(1) + ' ' + (oy + rh / 2).toFixed(1) + ')">' + fmtNum(W, 0) + '\' Width</text>' +
+          '<text x="' + (ox + rw / 2).toFixed(1) + '" y="' + (oy + rh + 18).toFixed(1) + '" text-anchor="middle" fill="' + (isDark ? '#94a3b8' : '#475569') + '" font-size="10" font-family="monospace">' + placements.length + 'x ' + sku + ' (' + patternText + ')</text>';
+
+        const label = s.roomName.trim() || 'Room ' + fmtNum(L, 0) + 'x' + fmtNum(W, 0);
+        lastSensorSummary = label + ' | ' + (isVive ? 'Lutron Vive' : 'Wattstopper DLM') +
+          ' | ' + fmtNum(L, 0) + "' x " + fmtNum(W, 0) + "' (" + fmtNum(L * W, 0) + ' sq ft), ' + MH + "' MH | " +
+          placements.length + 'x ' + sku + ' (' + mountLabel + ', ' + patternText + ')';
+      }
+
+      /* ---------------- LOCAL JOB LOG ---------------- */
+      function renderLog() {
+        const count = state.log.length;
+        document.getElementById('log-count-badge').textContent = count;
+        document.getElementById('log-modal-count').textContent = count + (count === 1 ? ' item' : ' items');
+        const list = document.getElementById('log-entries-list');
+        if (count === 0) {
+          list.innerHTML = '<div class="tiny-muted" style="padding:10px;text-align:center;border:1px dashed var(--border);border-radius:10px;">No saved items yet. Save a Load Calc or Room from Tabs 1 or 3.</div>';
+          return;
+        }
+        list.innerHTML = state.log.map(function (item) {
+          return '<div class="log-entry">' +
+            '<div style="min-width:0;">' +
+            '<div class="log-entry-title">' + escapeHtml(item.type) + ' <span class="tiny-muted">&middot; ' + escapeHtml(item.time) + '</span></div>' +
+            '<div class="log-entry-detail">' + escapeHtml(item.text) + '</div>' +
+            '</div>' +
+            '<button class="log-del-btn" data-del-id="' + escapeHtml(item.id) + '" type="button" aria-label="Delete entry">&times;</button>' +
+            '</div>';
+        }).join('');
+      }
+
+      function addLogEntry(type, text) {
+        const now = new Date();
+        const ts = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        state.log.unshift({
+          id: 'e_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          type: type,
+          time: ts,
+          text: text
+        });
+        safeWriteStorage();
+        renderLog();
+        showToast('Saved locally to Job Log');
+      }
+
+      function openModal() {
+        document.getElementById('job-notes-input').value = state.notes;
+        document.getElementById('clear-confirm-box').classList.remove('open');
+        document.getElementById('log-modal').classList.add('open');
+        document.getElementById('log-modal').setAttribute('aria-hidden', 'false');
+        renderLog();
+      }
+
+      function closeModal() {
+        document.getElementById('log-modal').classList.remove('open');
+        document.getElementById('log-modal').setAttribute('aria-hidden', 'true');
+      }
+
+      /* ---------------- EVENT BINDING ---------------- */
+      function bindEvents() {
+        // Tabs
+        document.querySelectorAll('[data-tab]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            setTab(btn.getAttribute('data-tab'));
+          });
+        });
+
+        // Theme toggle
+        document.getElementById('theme-toggle-btn').addEventListener('click', function () {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          applyTheme();
+          renderBus();
+          renderSensor();
+          safeWriteStorage();
+        });
+
+        // Platform toggles (synced across Tab 1 and Tab 3)
+        document.querySelectorAll('[data-platform]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            setPlatform(btn.getAttribute('data-platform'));
+          });
+        });
+
+        // Voltage pills
+        document.querySelectorAll('[data-voltage]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.voltage = parseInt(btn.getAttribute('data-voltage'), 10);
+            document.querySelectorAll('[data-voltage]').forEach(function (b) {
+              b.classList.toggle('active', b === btn);
+            });
+            renderLoad();
+          });
+        });
+
+        // Control type pills
+        document.querySelectorAll('[data-ctrl]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.ctrlType = btn.getAttribute('data-ctrl');
+            document.querySelectorAll('[data-ctrl]').forEach(function (b) {
+              b.classList.toggle('active', b === btn);
+            });
+            renderLoad();
+          });
+        });
+
+        // Tab 1 numeric inputs
+        document.getElementById('wattage-input').addEventListener('input', function (e) {
+          state.wattage = clampNum(e.target.value, 0, 5000, 0);
+          renderLoad();
+        });
+        document.getElementById('qty-input').addEventListener('input', function (e) {
+          state.qty = clampNum(e.target.value, 0, 5000, 0);
+          renderLoad();
+        });
+        document.getElementById('qty-minus').addEventListener('click', function () {
+          state.qty = Math.max(0, Math.round(state.qty) - 1);
+          document.getElementById('qty-input').value = state.qty;
+          renderLoad();
+        });
+        document.getElementById('qty-plus').addEventListener('click', function () {
+          state.qty = Math.min(5000, Math.round(state.qty) + 1);
+          document.getElementById('qty-input').value = state.qty;
+          renderLoad();
+        });
+        document.getElementById('ch-circuits-input').addEventListener('input', function (e) {
+          state.chCircuits = clampNum(e.target.value, 1, 100, 1);
+          renderLoad();
+        });
+        document.getElementById('ch-minus').addEventListener('click', function () {
+          state.chCircuits = Math.max(1, Math.round(state.chCircuits) - 1);
+          document.getElementById('ch-circuits-input').value = state.chCircuits;
+          renderLoad();
+        });
+        document.getElementById('ch-plus').addEventListener('click', function () {
+          state.chCircuits = Math.min(100, Math.round(state.chCircuits) + 1);
+          document.getElementById('ch-circuits-input').value = state.chCircuits;
+          renderLoad();
+        });
+        document.getElementById('dl-toggle').addEventListener('change', function (e) {
+          state.dlEnabled = e.target.checked;
+          renderLoad();
+        });
+
+        document.getElementById('save-load-btn').addEventListener('click', function () {
+          addLogEntry('Load Calc', lastLoadSummary);
+        });
+        document.getElementById('copy-load-btn').addEventListener('click', function () {
+          copyText(lastLoadSummary, 'Load summary copied');
+        });
+
+        // Tab 2 inputs
+        document.getElementById('bus-ctrl-qty').addEventListener('input', function (e) {
+          state.bus.ctrlQty = clampNum(e.target.value, 0, 16, 0);
+          renderBus();
+        });
+        document.getElementById('bus-ctrl-minus').addEventListener('click', function () {
+          state.bus.ctrlQty = Math.max(0, Math.round(state.bus.ctrlQty) - 1);
+          document.getElementById('bus-ctrl-qty').value = state.bus.ctrlQty;
+          renderBus();
+        });
+        document.getElementById('bus-ctrl-plus').addEventListener('click', function () {
+          state.bus.ctrlQty = Math.min(16, Math.round(state.bus.ctrlQty) + 1);
+          document.getElementById('bus-ctrl-qty').value = state.bus.ctrlQty;
+          renderBus();
+        });
+        document.getElementById('bus-devices').addEventListener('input', function (e) {
+          state.bus.devices = clampNum(e.target.value, 0, 100, 0);
+          renderBus();
+        });
+        document.getElementById('bus-loads').addEventListener('input', function (e) {
+          state.bus.loads = clampNum(e.target.value, 0, 128, 0);
+          renderBus();
+        });
+        document.getElementById('bus-cable').addEventListener('input', function (e) {
+          state.bus.cableFt = clampNum(e.target.value, 0, 5000, 0);
+          renderBus();
+        });
+        document.getElementById('bus-avg-ma').addEventListener('input', function (e) {
+          state.bus.avgMa = clampNum(e.target.value, 0, 100, 0);
+          renderBus();
+        });
+        document.getElementById('topo-nodes').addEventListener('input', function (e) {
+          state.bus.nodes = clampNum(e.target.value, 1, 100, 1);
+          renderBus();
+        });
+        document.getElementById('topo-edges').addEventListener('input', function (e) {
+          state.bus.edges = clampNum(e.target.value, 0, 120, 0);
+          renderBus();
+        });
+        document.getElementById('single-conn-toggle').addEventListener('change', function (e) {
+          state.bus.singleConn = e.target.checked;
+          renderBus();
+        });
+        document.getElementById('sync-nodes-btn').addEventListener('click', function () {
+          const n = Math.max(1, Math.round(state.bus.devices));
+          state.bus.nodes = n;
+          state.bus.edges = Math.max(0, n - 1);
+          document.getElementById('topo-nodes').value = n;
+          document.getElementById('topo-edges').value = state.bus.edges;
+          renderBus();
+          showToast('Synced topology to ' + n + ' nodes / ' + state.bus.edges + ' edges');
+        });
+        document.getElementById('copy-bus-btn').addEventListener('click', function () {
+          copyText(lastBusSummary, 'Bus check copied');
+        });
+
+        // Tab 3 inputs
+        document.getElementById('room-name-input').addEventListener('input', function (e) {
+          state.sensor.roomName = e.target.value;
+          renderSensor();
+        });
+        document.getElementById('room-len').addEventListener('input', function (e) {
+          state.sensor.length = clampNum(e.target.value, 4, 300, 32);
+          renderSensor();
+        });
+        document.getElementById('room-wid').addEventListener('input', function (e) {
+          state.sensor.width = clampNum(e.target.value, 4, 300, 20);
+          renderSensor();
+        });
+        document.getElementById('room-mh').addEventListener('input', function (e) {
+          state.sensor.mh = clampNum(e.target.value, 6, 45, 10);
+          renderSensor();
+        });
+        document.getElementById('force-corner-toggle').addEventListener('change', function (e) {
+          state.sensor.forceCorner = e.target.checked;
+          renderSensor();
+        });
+        document.getElementById('save-room-btn').addEventListener('click', function () {
+          addLogEntry('Sensor Room', lastSensorSummary);
+        });
+        document.getElementById('copy-room-btn').addEventListener('click', function () {
+          copyText(lastSensorSummary, 'Room summary copied');
+        });
+
+        // Job Log Modal
+        document.getElementById('open-log-btn').addEventListener('click', openModal);
+        document.getElementById('close-log-btn').addEventListener('click', closeModal);
+        document.getElementById('log-modal').addEventListener('click', function (e) {
+          if (e.target === e.currentTarget) closeModal();
+        });
+        document.getElementById('job-notes-input').addEventListener('input', function (e) {
+          state.notes = e.target.value;
+          safeWriteStorage();
+        });
+        document.getElementById('log-entries-list').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-del-id]');
+          if (!btn) return;
+          const id = btn.getAttribute('data-del-id');
+          state.log = state.log.filter(function (item) { return item.id !== id; });
+          safeWriteStorage();
+          renderLog();
+        });
+        document.getElementById('copy-all-log-btn').addEventListener('click', function () {
+          const lines = [];
+          if (state.notes.trim()) {
+            lines.push('NOTES: ' + state.notes.trim());
+          }
+          state.log.forEach(function (item) {
+            lines.push('[' + item.time + '] ' + item.type + ': ' + item.text);
+          });
+          if (lines.length === 0) {
+            showToast('Nothing in Job Log yet');
+            return;
+          }
+          copyText(lines.join('\n'), 'Full Job Log copied');
+        });
+        document.getElementById('clear-data-btn').addEventListener('click', function () {
+          document.getElementById('clear-confirm-box').classList.add('open');
+        });
+        document.getElementById('cancel-clear-btn').addEventListener('click', function () {
+          document.getElementById('clear-confirm-box').classList.remove('open');
+        });
+        document.getElementById('confirm-clear-btn').addEventListener('click', function () {
+          state.log = [];
+          state.notes = '';
+          document.getElementById('job-notes-input').value = '';
+          document.getElementById('clear-confirm-box').classList.remove('open');
+          safeStorage.remove(STORAGE_KEY);
+          renderLog();
+          showToast('Local data cleared');
+        });
+      }
+
+      function bootApp() {
+        try { safeReadStorage(); } catch (e) {}
+        try { applyTheme(); } catch (e) {}
+        try { bindEvents(); } catch (e) {}
+        try { renderLoad(); } catch (e) {}
+        try { renderBus(); } catch (e) {}
+        try { renderSensor(); } catch (e) {}
+        try { renderLog(); } catch (e) {}
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootApp);
+      } else {
+        bootApp();
+      }
+    })();
+  </script>
+</body>
+</html>
